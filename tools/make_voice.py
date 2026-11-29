@@ -17,7 +17,7 @@ SOUND = {
  'Pikachu':'Piekatsjoe','Bulbasaur':'Bulbasor','Charmander':'Tsjarmender','Squirtle':'Skwurtul','Eevee':'Iewie',
  'Jigglypuff':'Djiggeliepuf','Psyduck':'Saaiduk','Meowth':'Mie-ouf','Snorlax':'Snorlaks','Togepi':'Toogeepie',
  'Pichu':'Pietsjoe','Magikarp':'Medjiekarp','Ditto':'Dittoo','Slowpoke':'Sloopook','Vulpix':'Vulpiks',
- 'Gengar':'Genggar','Charizard':'Tsjarriezard','Dragonite':'Dreggonaait','Mew':'Mjoe','Chikorita':'Tsjiekoorieta',
+ 'Gengar':'Genggar','Onix':'Oonix','Charizard':'Tsjarriezard','Dragonite':'Dreggonaait','Mewtwo':'Mjoe-toe','Mew':'Mjoe','Chikorita':'Tsjiekoorieta',
  'Cyndaquil':'Sindakwil','Totodile':'Tootoodaail','Treecko':'Triekoo','Torchic':'Tortsjik','Mudkip':'Mudkip',
  'Piplup':'Piplup','Lucario':'Loekaarioo','Rowlet':'Roolet','Litten':'Litten','Popplio':'Popplieoo',
  'Sprigatito':'Spriegatietoo','Fuecoco':'Foeweekookoo','Quaxly':'Kweksli','Espeon':'Espiejon','Umbreon':'Umbriejon',
