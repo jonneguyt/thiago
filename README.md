@@ -23,6 +23,18 @@ Open de gewone site één keer met wifi in Safari en laat de bestanden laden. Da
 Op de pagina "Voortgang voor ouders" staan per dag en per spel de niveaus, wat makkelijk ging, wat nog lastig is,
 de stemkeuze, de letter van de week en knoppen om de geschiedenis te wissen. Voortgang wordt op het apparaat zelf bewaard.
 
+## Geluid
+
+Ga naar **Voortgang voor ouders → Luisterstand**. Je keuze blijft op dit apparaat staan.
+
+- **Zelf lezen** is de standaard. Woordjes lezen, Zoek het woord, Lees en doe en de boekjes beginnen zonder stem. Tik op 🔊 voor het woord of de zin, of op 🐝 om mee te zoemen. Na een verkeerde keuze vervaagt het plaatje. Na twee pogingen lichten de klanken of de woorden op. Hij bepaalt zelf of hij wil luisteren.
+- **Samen oefenen** leest opdrachten en boekjes voor en geeft gesproken feedback.
+- **Stil** zet alle geluid uit. Woorddetective toont dan het voorbeeldwoord en telt het antwoord als oefenen met hulp. Bij Maak het woord blijft het plaatje zichtbaar. De geluidsknop op het startscherm wisselt tussen Stil en de vorige luisterstand.
+
+Bij Zelf lezen hoor je in Woorddetective, Maak het woord en Klanken alleen het gevraagde woord. In Sorteren hoor je ook de voorbeelden. Zet **Rekenen voorlezen** aan voor automatische uitleg en feedback bij rekenen. Met de luidspreker kun je een rekenopdracht ook zelf laten voorlezen.
+
+Je kunt de stem, de korte geluidseffecten en de muziek bij de vangst apart uitzetten. De muziek speelt alleen bij een vangst. Alle effecten worden op het apparaat gemaakt.
+
 ## Stem
 
 De pagina gebruikt de Nederlandse stem van de iPad. Het mooiste is een "Verbeterde" stem:

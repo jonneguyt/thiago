@@ -18,7 +18,8 @@ const sandbox = {
 };
 vm.runInNewContext(base + `
   globalThis.game = { GAMES, BOOKS, STEPS, stepOf, fits, WORDS, bookLevel, lineParts, S,
-    nextLevel, freshQuestion, casesFor, splitWord, actionsFor, sceneStep };
+    nextLevel, freshQuestion, casesFor, splitWord, actionsFor, sceneStep,
+    autoPrompt, guided, cue, stopCues, say, setAudioContext(value) { actx = value; } };
 })();`, sandbox);
 const { GAMES, BOOKS, STEPS, stepOf, fits, WORDS, bookLevel, lineParts, S,
   nextLevel, freshQuestion, casesFor, splitWord, actionsFor, sceneStep } = sandbox.game;
@@ -82,3 +83,80 @@ let j = 0;
 const pool = { make: () => ({ item: ['a','b','c'][j++ % 3] }) };
 assert.equal(freshQuestion(pool, 1, ['c','b','a']).item, 'c');
 console.log('OK: progress, help, retries, sound clips, books and every game level.');
+
+// Verify the sound policy per game, including settings restored from an older save.
+const { autoPrompt, guided, cue, say, stopCues, setAudioContext } = sandbox.game;
+assert.equal(S.audio.mode, 'zelf');
+assert.equal(guided(), false);
+const prompts = {};
+for (const [k, g] of Object.entries(GAMES)) {
+  if (g.start) g.start(1);
+  prompts[k] = g.make(1);
+  const words = autoPrompt(k, prompts[k]);
+  if (['bouw', 'speur'].includes(k)) assert.deepEqual([...words], [prompts[k].answer]);
+  else if (k === 'klank') assert.deepEqual([...words], [prompts[k].spoken[1]]);
+  else if (k === 'sorteer') {
+    assert.equal(words[0], prompts[k].spoken[0]);
+    assert.equal(words.length, prompts[k].choices.length + 2);
+    assert.ok(!words.join(' ').includes('?'));
+  } else assert.equal(words.length, 0, k);
+}
+S.audio.mode = 'samen';
+assert.ok(guided());
+assert.equal(autoPrompt('lees', prompts.lees), prompts.lees.spoken);
+assert.equal(autoPrompt('tel', prompts.tel).length, 0);
+S.audio.math = true;
+assert.equal(autoPrompt('tel', prompts.tel), prompts.tel.spoken);
+
+// Count actual source starts rather than just checking that a preference was saved.
+let starts = 0, stops = 0, speech = 0;
+const param = { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} };
+function source() {
+  return { connect() {}, frequency: param, start() { starts++; }, stop(t) { if (t === undefined) stops++; } };
+}
+setAudioContext({
+  currentTime: 0, sampleRate: 22050,
+  createGain: () => ({ connect() {}, gain: param }),
+  createOscillator: source, createBufferSource: source,
+  createBiquadFilter: () => ({ frequency: {}, connect() {} }),
+  createBuffer: (_, n) => ({ getChannelData: () => new Float32Array(n) })
+});
+sandbox.window.speechSynthesis = sandbox.speechSynthesis = {
+  getVoices: () => [], cancel() {}, speak(u) { speech++; u.onend(); }
+};
+sandbox.SpeechSynthesisUtterance = class {};
+sandbox.setTimeout = () => {};
+await say('vis');
+assert.equal(speech, 1);
+S.audio.speech = false;
+await say('vis');
+assert.equal(speech, 1);
+assert.ok(!guided());
+for (const [key, task] of Object.entries(prompts)) assert.equal(autoPrompt(key, task).length, 0);
+const effects = ['tile', 'page', 'right', 'nat', 'val', 'tik', 'pik', 'los', 'eet'];
+for (const effect of effects) {
+  const before = starts;
+  cue(effect);
+  assert.ok(starts > before, effect);
+}
+stopCues();
+assert.equal(stops, starts);
+S.audio.effects = false;
+const baseline = starts;
+effects.forEach(cue);
+assert.equal(starts, baseline);
+cue('catch');
+assert.ok(starts > baseline);
+S.audio.music = false;
+const total = starts;
+cue('catch');
+assert.equal(starts, total);
+S.audio.music = S.audio.effects = S.audio.speech = true;
+S.mute = true;
+assert.equal(guided(), false);
+for (const [key, task] of Object.entries(prompts)) assert.equal(autoPrompt(key, task).length, 0);
+await say('vis');
+assert.equal(speech, 1);
+[...effects, 'catch'].forEach(cue);
+assert.equal(starts, total);
+console.log('OK: independent reading, guided practice, maths, mute and separate sound channels.');
