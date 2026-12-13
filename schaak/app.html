@@ -1168,5 +1168,9 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       if (app.querySelector('.hello')) show(home());
     } catch (e) {}
   })();
+  // keep the game on the device for playing without internet (the worker lives one folder up, next to Pokéwereld)
+  try {
+    if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('../sw.js').catch(() => {});
+  } catch (e) {}
 })();
 </script>

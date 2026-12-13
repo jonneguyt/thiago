@@ -43,8 +43,9 @@ for p in ['Goed zo!', 'Super!', 'Knap hoor!', 'Ja, goed!', 'Top!', 'Wauw!', 'Met
     add(p)
 
 # Dutch sound -> espeak phonemes. Sounds you can hold (zingend) are stretched; plosives stay short.
-IPA = {'a':['ɑ'],'e':['ɛ'],'i':['ɪ'],'o':['ɔ'],'u':['ɵ'],'aa':['a','ː'],'ee':['e','ː'],'oo':['o','ː'],'oe':['u'],'ei':['ɛ','ɪ'],'ij':['ɛ','ɪ'],'ui':['œ','y'],'eu':['ø','ː'],'uu':['y','ː'],'w':['ʋ'],'h':['ɦ']}
-SHORT = set('bptkd')
+IPA = {'a':['ɑ'],'e':['ɛ'],'i':['ɪ'],'o':['ɔ'],'u':['ɵ'],'aa':['a','ː'],'ee':['e','ː'],'oo':['o','ː'],'oe':['u'],'ei':['ɛ','ɪ'],'ij':['ɛ','ɪ'],'ui':['œ','y'],'eu':['ø','ː'],'uu':['y','ː'],'w':['ʋ'],'h':['ɦ'],
+       'ie':['i'],'au':['ʌ','u'],'ng':['ŋ'],'sch':['s','x'],'g':['ɣ'],'pp':['p'],'mm':['m'],'ff':['f'],'ll':['l'],'kk':['k']}
+SHORT = {'b', 'p', 't', 'k', 'd', 'pp', 'kk'}
 cfg = json.load(open(model + '.json')); pid = cfg['phoneme_id_map']
 sess = ort.InferenceSession(model)
 def klank_wav(g, path):
