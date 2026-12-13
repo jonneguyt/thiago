@@ -485,6 +485,21 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       t.onclick = () => show(game(g.id));
       el.querySelector('#play').append(t);
     });
+    // All six pieces known: playing moves to the top and the pieces become practice,
+    // with the first game he has not won yet marked as the one to try.
+    if (!next) {
+      const [learnH, playH] = el.querySelectorAll('h2.sec'), playGrid = el.querySelector('#play');
+      learnH.before(playH, playGrid);
+      playH.innerHTML = '1. Spelen <small>Je kent alle stukken! Nu echt spelen</small>';
+      learnH.innerHTML = '2. Stukken oefenen <small>Je kent ze allemaal 🏅</small>';
+      const todo = PLAY.findIndex(g => !g.two && !playDone(g.id));
+      if (todo >= 0) {
+        const t = playGrid.children[todo];
+        t.style.boxShadow = '0 7px 0 var(--shadow), 0 0 0 4px var(--sun)';
+        t.querySelector('small').textContent = 'Nieuw! Probeer deze';
+      }
+      el.querySelector('.foot .note').textContent = 'Thiago kent alle stukken. De spellen staan nu bovenaan; het spel met de gele rand heeft hij nog niet gewonnen.';
+    }
     el.querySelector('#mute').onclick = () => { S.mute = !S.mute; save(); show(home()); };
     el.querySelector('#quiz').onclick = () => show(quiz());
     el.querySelector('#book').onclick = () => show(book());
@@ -634,7 +649,8 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       sfx.nope(); me.classList.add('shake'); sq.classList.add('flash');
       setTimeout(() => { me.classList.remove('shake'); sq.classList.remove('flash'); }, 450);
       flashHints();
-      say(line, 'Kijk maar, hier mag hij heen.');
+      // the king's usual mistake is a long step: say again that he takes one step only
+      say(line, type === 'koning' && why === 'verkeerde richting' ? 'Hij zet één stapje, naar alle kanten.' : 'Kijk maar, hier mag hij heen.');
     });
 
     async function win() {
@@ -793,7 +809,8 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
 
   // the computer: greedy one-move look with a quick look at the answer, plus noise so Thiago can win
   function aiMove(G, level) {
-    const me = G.turn, noise = level === 'gewoon' ? 1.5 : 14;
+    // 'extra' (after two lost games in a row) plays almost at random and never looks at the answer
+    const me = G.turn, noise = level === 'gewoon' ? 1.5 : level === 'extra' ? 45 : 14;
     let best = null, bestScore = -Infinity;
     for (const m of legal(G)) {
       const A = make(G, m);
@@ -801,7 +818,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       const replies = legal(A);
       if (!replies.length) s += inCheck(A, A.turn) ? 10000 : -50;
       else if (inCheck(A, A.turn)) s += 2;
-      if (level === 'gewoon' || Math.random() < .5) {
+      if (level === 'gewoon' || (level !== 'extra' && Math.random() < .5)) {
         let worst = 0;
         for (const r of replies) { const g = (r.cap ? VAL[r.cap.t] * 10 : 0) + (r.promo ? 60 : 0); if (g > worst) worst = g; }
         s -= worst * .9;
@@ -846,6 +863,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
     ],
   };
   const playDone = id => (S.play && S.play[id]) || 0;
+  const lostRow = id => (S.lost && S.lost[id]) || 0;
   const bumpPlay = id => { S.play = Object.assign({}, S.play, { [id]: playDone(id) + 1 }); save(); };
 
   function playBoard(G, el) {
@@ -877,7 +895,8 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
 
   function game(mode, puzzleIndex = 0) {
     const P = PBY[mode], puzzle = P.puzzles;
-    const level = S.aiLevel || 'makkelijk';
+    // lost this game twice in a row: the computer plays easier until he wins again
+    const level = lostRow(mode) >= 2 ? 'extra' : S.aiLevel || 'makkelijk';
     let G = puzzle ? setup(PUZZLES[puzzle][puzzleIndex]) : P.start();
     const history = [];
     let sel = -1, busy = false, over = false, mistakes = 0;
@@ -967,6 +986,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
         wwin: ['Schaakmat! Wit heeft gewonnen!'], bwin: ['Schaakmat! Zwart heeft gewonnen!'],
       }[res];
       logLevel({ piece: 'spel:' + mode, level: 0, mistakes, moves: history.length, result: res });
+      if (res === 'loss' || res === 'win') { S.lost = Object.assign({}, S.lost, { [mode]: res === 'loss' ? lostRow(mode) + 1 : 0 }); save(); }
       await sleep(500);
       if (res === 'loss') {
         msg.textContent = lines[0]; say(...lines);
@@ -1042,7 +1062,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       logMiss({ piece: 'spel:' + mode, level: puzzle ? puzzleIndex + 1 : 0, from: sqName(rc(sel), G.n), to: sqName(rc(i), G.n), why: pm ? 'koning schaak' : 'verkeerde zet' });
       sfx.nope(); sq.classList.add('flash'); setTimeout(() => sq.classList.remove('flash'), 450);
       if (pm) tell(inCheck(G, G.turn) ? 'Je koning staat nog steeds schaak!' : 'Pas op! Dan staat je koning schaak.');
-      else tell(NOT_LIKE[type], 'Kijk maar, hier mag hij heen.');
+      else tell(NOT_LIKE[type], type === 'koning' ? 'Hij zet één stapje, naar alle kanten.' : 'Kijk maar, hier mag hij heen.');
     });
     const undo = el.querySelector('#undo');
     if (undo) undo.onclick = () => {
@@ -1079,7 +1099,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       <div class="report" id="days"></div>
       <div class="report"><h3>Computer</h3>
         <div class="row" style="justify-content:flex-start"><select id="ailvl" class="chip" style="font-family:var(--read)"><option value="makkelijk">Makkelijk (laat veel liggen)</option><option value="gewoon">Gewoon (let beter op)</option></select></div>
-        <p class="note">Bij elk spel kan Thiago een zet terugnemen met ↶. Pionnenrace: wie het eerst een pion aan de overkant heeft, wint.</p></div>
+        <p class="note">Bij elk spel kan Thiago een zet terugnemen met ↶. Pionnenrace: wie het eerst een pion aan de overkant heeft, wint. Verliest hij een spel twee keer achter elkaar, dan speelt de computer vanzelf makkelijker tot hij weer wint.</p></div>
       <div class="report"><h3>Stem</h3>
         <div class="row" style="justify-content:flex-start"><select id="vsel" class="chip" style="font-family:var(--read)"></select><button class="chip" id="vtest">🔊 Test</button></div>
         <p class="note" id="vnote"></p></div>
