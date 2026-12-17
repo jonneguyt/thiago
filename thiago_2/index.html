@@ -1,0 +1,2128 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pokéwereld 2">
+<link rel="apple-touch-icon" href="../img/25.png">
+<link rel="icon" href="../img/25.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<!-- Reading game snapshot from 9f52ee4e29e0c8ff8144d36f31972752a59693a3. -->
+<title>Thiago's Pokéwereld 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: one screen at a time (home, game, catch, pokédex), big touch targets sized for an iPad held by a 5-year-old. Single bright look on purpose. */
+:root {
+  --sky: #dff0ff;
+  --sky-deep: #b9dcfb;
+  --paper: #ffffff;
+  --ink: #1b2a4a;
+  --ink-soft: #5a6b8c;
+  --red: #e3350d;
+  --yellow: #ffcb05;
+  --blue: #2a75bb;
+  --green: #3fae5a;
+  --grass: #8fd16a;
+  --shadow: rgba(27, 42, 74, .18);
+  --ui: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --read: "Andika", "Comic Sans MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: linear-gradient(var(--sky) 0 72%, var(--grass) 72% 100%) fixed;
+  background-color: var(--sky);
+  color: var(--ink);
+  font-family: var(--ui);
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+.screen {
+  min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+  max-width: 1100px; margin: 0 auto;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- home ---------- */
+.hello { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hello img { width: 84px; height: 84px; }
+.hello h1 { margin: 0; font-size: clamp(32px, 6vw, 56px); line-height: 1; font-weight: 800; letter-spacing: -.5px; text-wrap: balance; }
+.hello h1 span { color: var(--red); }
+.hello .spacer { flex: 1; }
+.chip {
+  background: var(--paper); border-radius: 999px; padding: 10px 18px;
+  font-weight: 700; font-size: 20px; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+.chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.tile {
+  background: var(--paper); border-radius: 28px; padding: 18px 18px 14px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  box-shadow: 0 8px 0 var(--shadow); min-height: 200px; padding-right: 150px; position: relative; overflow: hidden;
+}
+.tile:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--shadow); }
+.tile .art { font-family: var(--read); font-weight: 700; font-size: 64px; line-height: 1.1; color: var(--blue); }
+.tile h2 { margin: auto 0 0; font-size: 34px; line-height: 1; }
+.tile p { margin: 0; color: var(--ink-soft); font-size: 18px; line-height: 1.2; }
+.tile img.peek { position: absolute; right: 4px; bottom: 6px; width: 140px; }
+.mission { background: var(--paper); border-radius: 999px; padding: 10px 20px; font-size: 19px; box-shadow: 0 4px 0 var(--shadow); align-self: flex-start; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mdots { display: inline-flex; gap: 6px; }
+.mdots i { width: 18px; height: 18px; border-radius: 50%; background: #dbe3f0; display: block; }
+.mdots i.on { background: var(--green); }
+.tile .lvl { display: inline-flex; align-items: center; gap: 8px; }
+.tile .done { background: var(--green); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; font-size: 18px; }
+.chip .ball { width: 28px; height: 28px; }
+@media (max-width: 420px) { .tile { padding-right: 110px; } .tile img.peek { width: 100px; } }
+.tile .lvl { position: absolute; top: 14px; right: 16px; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: #dbe3f0; display: block; }
+.dots i.on { background: var(--yellow); box-shadow: inset 0 0 0 2px #e0a800; }
+.parent { color: var(--ink-soft); font-size: 15px; line-height: 1.3; max-width: 65ch; }
+
+/* ---------- game ---------- */
+.bar { display: flex; align-items: center; gap: 10px; }
+.round { width: 64px; height: 64px; border-radius: 50%; background: var(--paper); font-size: 30px; display: grid; place-items: center; box-shadow: 0 4px 0 var(--shadow); flex: none; }
+.round:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.stars { flex: 1; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.stars .ball { width: clamp(26px, 4.4vw, 40px); height: clamp(26px, 4.4vw, 40px); opacity: .25; transition: opacity .3s, transform .3s; }
+.stars .ball.on { opacity: 1; transform: scale(1.15) rotate(-12deg); }
+.lvlbtn { background: var(--paper); border-radius: 999px; padding: 8px 14px; box-shadow: 0 4px 0 var(--shadow); font-weight: 700; font-size: 16px; display: inline-flex; gap: 8px; align-items: center; }
+.question {
+  font-size: clamp(26px, 4.4vw, 40px); font-weight: 800; text-align: center; line-height: 1.15; margin: 0;
+  display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; text-wrap: balance;
+}
+.question .say { width: 52px; height: 52px; font-size: 24px; }
+.stage {
+  background: var(--paper); border-radius: 32px; padding: 20px; min-height: 280px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+  box-shadow: 0 8px 0 var(--shadow); flex: 1;
+}
+.answers { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.ans {
+  min-width: 130px; min-height: 120px; padding: 8px 22px; border-radius: 28px;
+  background: var(--yellow); box-shadow: 0 8px 0 #c99a00; font-size: 64px; font-weight: 800; line-height: 1;
+}
+.ans.letter, .ans.word { font-family: var(--read); font-weight: 700; }
+.ans.pic { background: var(--paper); box-shadow: 0 8px 0 var(--shadow); font-size: 80px; min-width: 150px; min-height: 140px; }
+.ans:active { transform: translateY(6px); box-shadow: 0 2px 0 #c99a00; }
+.ans.wrong { background: #e6e9f0; box-shadow: 0 8px 0 #c3c9d6; color: #9aa4b8; animation: shake .4s; pointer-events: none; }
+.ans.pic.wrong { opacity: .35; }
+.ans.right { background: var(--green); color: #fff; box-shadow: 0 8px 0 #2a7d3e; animation: pop .4s; }
+@keyframes shake { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+@keyframes pop { 50% { transform: scale(1.15); } }
+
+/* counting */
+.blocks { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; width: 100%; }
+.block { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; padding: 10px; border-radius: 20px; background: var(--sky); }
+.block .mon { width: clamp(46px, 8vw, 84px); }
+.mon { width: clamp(64px, 11vw, 104px); aspect-ratio: 1; max-width: 100%; position: relative; background: none; padding: 0; transition: transform .15s; }
+.mon img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.mon.counted img { filter: saturate(.3) opacity(.6); }
+.mon b { position: absolute; inset: auto 0 -4px auto; background: var(--blue); color: #fff; border-radius: 999px; min-width: 36px; height: 36px; display: grid; place-items: center; font-size: 22px; }
+/* sums */
+.sum { display: flex; align-items: center; justify-content: center; gap: 14px 22px; flex-wrap: wrap; }
+.group { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; padding: 10px; border-radius: 18px; background: var(--sky); }
+.group .ball { width: clamp(34px, 5.6vw, 52px); height: clamp(34px, 5.6vw, 52px); }
+.group .ball.gone { opacity: .25; position: relative; }
+.op { font-size: 72px; font-weight: 800; color: var(--blue); line-height: 1; }
+.eq { font-size: clamp(54px, 9vw, 88px); font-weight: 800; width: 100%; text-align: center; line-height: 1; letter-spacing: 2px; }
+.eq .q { color: var(--red); }
+/* words */
+.big-emoji { font-size: clamp(120px, 22vw, 200px); line-height: 1; }
+.big-word { font-family: var(--read); font-weight: 700; font-size: clamp(90px, 16vw, 150px); line-height: 1; letter-spacing: 6px; color: var(--ink); background: none; padding: 0 12px; }
+.big-word .first { color: var(--red); }
+.big-word .g { display: inline-block; transition: transform .2s, color .2s; }
+.big-word .g.lit { color: var(--blue); transform: translateY(-8px); }
+.big-word.whole .g { color: var(--ink); transform: none; }
+.big-word.whole .g.first { color: var(--red); }
+.hint { width: 100%; text-align: center; color: var(--ink-soft); font-size: 18px; }
+
+.ans.word { font-size: 54px; letter-spacing: 2px; padding-inline: 26px; }
+/* sums: frames of ten, second number in blue */
+.ball.two { background: linear-gradient(var(--blue) 0 44%, var(--ink) 44% 56%, #fff 56%); }
+.group.ten { gap: 6px; }
+.group.ten .slot { width: clamp(34px, 5.6vw, 52px); height: clamp(34px, 5.6vw, 52px); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sky-deep); }
+.hint b { color: var(--ink); font-size: 1.25em; white-space: nowrap; }
+/* tens and ones */
+.rods { display: flex; align-items: flex-end; gap: 6px; padding: 8px 4px; }
+.rod { display: block; width: 18px; height: 150px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink);
+  background: repeating-linear-gradient(var(--red) 0 13px, var(--ink) 13px 15px); }
+.units { display: grid; grid-template-columns: repeat(2, 18px); gap: 4px; margin-left: 6px; align-content: end; }
+.units i { width: 18px; height: 18px; border-radius: 50%; display: block; background: var(--red); box-shadow: inset 0 0 0 2px var(--ink); }
+/* find the word in the picture */
+.big-word.find { font-size: clamp(56px, 9vw, 96px); letter-spacing: 4px; width: 100%; }
+.big-word.phrase { font-size: clamp(40px, 6.4vw, 68px); letter-spacing: 2px; }
+.scene { position: relative; width: min(100%, max(300px, calc((100vh - 360px) * 16 / 9))); aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden;
+  container-type: inline-size; background: #bfe3ff; box-shadow: inset 0 0 0 4px var(--sky-deep); }
+.scene .sc { position: absolute; background: none; padding: 0; line-height: 1; }
+.scene .area { left: 0; right: 0; width: 100%; border-radius: 0; }
+.scene .sky { top: 0; height: 64%; background: linear-gradient(#8fd0ff, #dff0ff); }
+.scene.night .sky, .scene.night { background: linear-gradient(#101c44, #34488a); }
+.scene .ground { bottom: 0; height: 40%; background: var(--grass); border-radius: 50% 50% 0 0 / 16% 16% 0 0; }
+.scene.night .ground { background: #4f9a4a; }
+.scene .sea { top: 36%; height: 36%; background: linear-gradient(#3f9fe6, #2a75bb); }
+.scene .sand { bottom: 0; height: 32%; background: #f4d68d; border-radius: 50% 50% 0 0 / 14% 14% 0 0; }
+.scene .road { bottom: 4%; height: 15%; background: #8b90a0; }
+.scene .road::after { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 8%; background: repeating-linear-gradient(90deg, #fff 0 6%, transparent 6% 12%); }
+.scene .wall { top: 0; height: 66%; background: #ffe9c9; }
+.scene .floor { bottom: 0; height: 34%; background: #c99664; }
+.scene .thing { font-size: calc(var(--s) * .7vw); font-size: calc(var(--s) * 1cqw); filter: drop-shadow(0 3px 0 rgba(27, 42, 74, .18)); transition: opacity .3s; }
+.scene .mon-in { width: 17%; transition: left .7s ease-in-out, top .7s ease-in-out; z-index: 2; }
+.scene .mon-in img { width: 100%; display: block; pointer-events: none; }
+.scene .thing.wrong { animation: shake .4s; opacity: .4; pointer-events: none; }
+.scene .area.wrong { animation: dim .5s; pointer-events: none; }
+.scene .thing.right { animation: pop .5s; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px var(--yellow)); z-index: 1; }
+.scene .area.right { box-shadow: inset 0 0 0 8px var(--yellow); animation: dim .5s reverse; }
+.scene .tagw { position: absolute; z-index: 3; background: var(--green); color: #fff; font-family: var(--read); font-weight: 700; border-radius: 999px; padding: 2px 14px;
+  font-size: clamp(20px, 3.4vw, 34px); box-shadow: 0 4px 0 #2a7d3e; animation: pop .4s; white-space: nowrap; pointer-events: none; }
+.stage.locked .sc { pointer-events: none; }
+@keyframes dim { 50% { filter: brightness(.8); } }
+
+/* pokéball drawn in CSS */
+.ball { display: inline-block; border-radius: 50%; position: relative; flex: none;
+  background: linear-gradient(var(--red) 0 44%, var(--ink) 44% 56%, #fff 56%);
+  box-shadow: inset 0 0 0 3px var(--ink); }
+.ball::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--ink); }
+
+/* ---------- catch ---------- */
+.catch { align-items: center; justify-content: center; text-align: center; }
+.catch h2 { font-size: clamp(34px, 6vw, 56px); margin: 0; line-height: 1.05; text-wrap: balance; }
+.catch .big { width: 140px; height: 140px; }
+.catch .big.wobble { animation: wobble 1.8s ease-in-out; }
+.catch img.new { width: min(300px, 70vw); max-width: 100%; animation: appear .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes wobble { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-22deg); } 30% { transform: rotate(18deg); } 45% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } 75% { transform: rotate(0); } }
+@keyframes appear { from { transform: scale(0); } to { transform: scale(1); } }
+.row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.go { background: var(--red); color: #fff; font-size: 30px; font-weight: 800; padding: 14px 30px; border-radius: 999px; box-shadow: 0 6px 0 #9c2408; }
+.go.alt { background: var(--paper); color: var(--ink); box-shadow: 0 6px 0 var(--shadow); }
+.go:active { transform: translateY(5px); box-shadow: 0 1px 0 #9c2408; }
+
+/* ---------- pokédex ---------- */
+.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.dex div { background: var(--paper); border-radius: 22px; padding: 10px 6px 8px; text-align: center; box-shadow: 0 4px 0 var(--shadow); }
+.dex img { width: 100%; aspect-ratio: 1; max-width: 100%; object-fit: contain; }
+.dex .no img { filter: brightness(0) opacity(.18); }
+.dex span { display: block; font-weight: 700; font-size: 17px; line-height: 1.1; }
+.dex .no span { color: transparent; }
+.dex button { background: none; padding: 0; width: 100%; }
+
+/* ---------- parents ---------- */
+.ans.grid, .ans.bin, .ans.name { background: var(--paper); box-shadow: 0 8px 0 var(--shadow); }
+.mini { display: grid; grid-template-columns: repeat(5, 30px); gap: 6px; padding: 8px; }
+.mini i { width: 30px; height: 30px; border-radius: 50%; display: block; background: linear-gradient(var(--red) 0 44%, var(--ink) 44% 56%, #fff 56%); box-shadow: inset 0 0 0 2px var(--ink); }
+.bignum { font-size: clamp(120px, 22vw, 200px); font-weight: 800; color: var(--blue); line-height: 1; }
+.ans.bin { display: flex; flex-direction: column; align-items: stretch; min-width: 160px; padding: 0; overflow: hidden; border-radius: 28px; }
+.binl { display: block; background: var(--red); font-family: var(--read); font-weight: 700; font-size: 60px; color: #fff; line-height: 1.25; border-bottom: 6px solid var(--ink); }
+.binx { display: block; font-size: 64px; line-height: 1.2; padding-top: 6px; }
+.bine { display: block; font-size: 24px; min-height: 34px; padding: 6px 8px; letter-spacing: 2px; }
+.numline { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.numline span { min-width: 92px; padding: 14px 10px; border-radius: 20px; background: var(--sky); font-size: 56px; font-weight: 800; text-align: center; }
+.numline .here { background: var(--yellow); }
+.numline .gap { background: var(--paper); box-shadow: inset 0 0 0 4px var(--red); color: var(--red); }
+.numline .gap.found { background: var(--green); color: #fff; box-shadow: none; }
+.owners { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.owner { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.owner img { width: clamp(80px, 13vw, 120px); }
+.owner .group .ball, .share .ball { width: clamp(30px, 4.6vw, 42px); height: clamp(30px, 4.6vw, 42px); }
+.owner .group.empty { min-width: 60px; min-height: 52px; }
+.owners.keer { gap: 14px; }
+.owners.keer .owner img { width: clamp(56px, 8vw, 84px); }
+.owners.keer .group .ball { width: clamp(24px, 3.6vw, 34px); height: clamp(24px, 3.6vw, 34px); }
+.share { width: 100%; display: flex; justify-content: center; }
+.ans.name { font-size: 34px; min-width: 200px; }
+.question small { font-size: .55em; color: var(--ink-soft); font-weight: 700; }
+.pin { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-block: 12px; }
+.pindots { display: flex; gap: 16px; }
+.pindots i { width: 22px; height: 22px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 3px var(--ink-soft); display: block; }
+.pindots i.on { background: var(--ink); box-shadow: none; }
+.pindots.nope { animation: shake .4s; }
+.pad { display: grid; grid-template-columns: repeat(3, 84px); gap: 14px; }
+.pad button { height: 84px; border-radius: 50%; background: var(--paper); font-size: 34px; font-weight: 700; box-shadow: 0 4px 0 var(--shadow); }
+.pad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.report { background: var(--paper); border-radius: 28px; padding: 20px; box-shadow: 0 8px 0 var(--shadow); display: flex; flex-direction: column; gap: 16px; -webkit-user-select: text; user-select: text; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--sky); border-radius: 18px; padding: 10px 14px; display: flex; flex-direction: column; }
+.kpi span { font-size: 15px; color: var(--ink-soft); }
+.kpi b { font-size: 26px; line-height: 1.1; }
+.kpi small { font-size: 14px; color: var(--ink-soft); }
+.tablewrap { overflow-x: auto; }
+.report table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: tabular-nums; }
+.report th { text-align: left; font-size: 14px; color: var(--ink-soft); font-weight: 700; padding: 6px 10px; border-bottom: 2px solid var(--sky-deep); white-space: nowrap; }
+.report td { padding: 6px 10px; border-bottom: 1px solid var(--sky); vertical-align: top; white-space: nowrap; }
+.report td small { color: var(--ink-soft); }
+.report h3 { margin: 0; font-size: 22px; }
+.settings { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.settings label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px; color: var(--ink-soft); min-width: 0; }
+.chip.danger { background: var(--red); color: #fff; }
+#wipe .chip { font-size: 16px; }
+.voice select { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--sky-deep); background: var(--paper); color: var(--ink); max-width: 100%; min-width: 0; }
+.tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 15px; }
+.tag-easy { background: #d8f2dd; color: #1f6b33; }
+.tag-hard { background: #ffe9b8; color: #7a5200; }
+.tag-try { background: var(--sky); color: var(--ink-soft); }
+.tag-mid { background: #dbe9ff; color: #1d4f91; }
+.topmark { color: #7a5200 !important; font-weight: 700; white-space: nowrap; }
+.kpi b small { font-size: 14px; font-weight: 400; }
+.misses { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; font-size: 17px; }
+.misses span { color: var(--ink-soft); font-size: 14px; display: inline-block; min-width: 82px; }
+
+@media (max-width: 520px) {
+  .ans { min-width: 92px; min-height: 92px; font-size: 48px; }
+  .ans.pic { min-width: 100px; min-height: 100px; font-size: 58px; }
+}
+
+/* Reading and maths share the same home screen. Keep the two book destinations together. */
+.subjects { display:grid; grid-template-columns:repeat(2,1fr); background:#c5dff5; padding:6px; border-radius:24px; gap:6px; }
+.subjects button { background:none; padding:8px; border-radius:19px; font-size:clamp(21px,3vw,30px); font-weight:800; }
+.subjects [aria-pressed=true] { background:#235fa7; color:white; box-shadow:0 4px 0 #174880; }
+.booklinks { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+.booklinks button { display:flex; text-align:left; justify-content:space-between; align-items:center; gap:10px; padding:0 20px; background:#fff4cf; border-radius:24px; box-shadow:0 6px 0 #e4bb60; overflow:hidden; }
+.booklinks button + button { background:#ecfbf6; box-shadow:0 6px 0 #82c9b3; }
+.booklinks b { font-size:clamp(21px,3vw,32px); line-height:1; display:block; }
+.booklinks small { font-size:18px; display:block; margin-top:5px; }
+.booklinks .picture { width:32%; max-width:168px; align-self:stretch; margin-right:-20px; object-fit:cover; }
+.booklinks .stack { font-size:54px; }
+.tiles { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.tile { padding:16px 98px 16px 18px; min-height:165px; }
+.tile img.peek { width:96px; }
+.tile .art { font-size:38px; margin-top:14px; }
+.tile h2 { font-size:clamp(23px,2.4vw,28px); overflow-wrap:anywhere; }
+.tile .dots { gap:3px; }
+.tile .dots i { width:9px; height:9px; }
+.tile .lvl { right:12px; top:12px; }
+.tile .done { width:22px; height:22px; }
+.screen .mission { padding:8px 14px; font-size:clamp(15px,1.7vw,18px); }
+.screen .mdots i { width:14px; height:14px; }
+@media (min-width:741px) and (max-width:970px) {
+  .screen .mission { gap:5px; padding:8px 10px; }
+}
+.library h2 { margin:0; font-size:clamp(25px,4vw,40px); }
+.library .bar { gap:18px; }
+.covers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:24px; }
+.cover, .pagecard { border-radius:26px; background:white; box-shadow:0 8px 0 var(--shadow); padding:14px; }
+.cover { border-left:12px solid #3475bd; font:700 34px var(--read); }
+.cover:nth-child(2n) { border-color:#ef883c; }
+.cover:nth-child(3n) { border-color:#319876; }
+.picture { display:block; width:100%; border-radius:18px; }
+.pagecount { flex:1; text-align:center; font-size:26px; font-weight:700; }
+.pagecard { display:grid; justify-items:center; gap:12px; }
+.line { background:none; font:700 clamp(38px,7vw,80px)/1.25 var(--read); margin:0; text-align:center; }
+.pagecard .picture, .reveal { width:min(100%,550px,52vh); aspect-ratio:32/21; }
+.reveal { background:#f0f8ff; border:4px dashed #95bce3; border-radius:20px; color:#215999; font-weight:800; font-size:36px; }
+.pagecard .picture { animation:pop .35s; }
+.ans.action { background:white; padding:8px; min-width:0; min-height:0; width:min(30%,270px); box-shadow:0 6px 0 var(--shadow); }
+.ans.action.wrong { opacity:.45; }
+.ans.action.right { background:var(--green); }
+.stage > .picture { width:min(50%,320px); }
+.stage.locked button { pointer-events:none; }
+.soundrow, .rack, .slots { display:flex; width:100%; gap:12px; justify-content:center; flex-wrap:wrap; }
+.soundrow .chip { font-size:24px; background:var(--sky); min-height:64px; }
+.soundrow .replay { font-size:38px; }
+.modelword { font-size:clamp(44px,7vw,76px); }
+.slots span, .lettertile { display:grid; place-items:center; font:700 clamp(30px,6vw,64px)/1 var(--read); width:clamp(56px,15vw,120px); height:clamp(68px,13vw,106px); border-radius:18px; }
+.slots span { background:var(--sky); border-bottom:6px solid var(--blue); }
+.lettertile { background:var(--yellow); box-shadow:0 5px 0 #c99a00; }
+.lettertile:disabled { visibility:hidden; }
+.lettertile.try { animation:shake .4s; }
+.big-word { max-width:100%; font-size:clamp(55px,12vw,126px); letter-spacing:2px; }
+.ans.word { font-size:clamp(28px,5vw,50px); padding-inline:16px; }
+@media(max-width:740px) {
+  .booklinks { grid-template-columns:1fr; }
+  .booklinks button { min-height:80px; }
+  .booklinks small { font-size:15px; }
+  .booklinks .picture { max-width:128px; }
+  .booklinks .stack { font-size:38px; }
+  .answers { gap:8px; }
+  .ans.action { padding:3px; border-radius:14px; }
+  .ans.word { min-width:70px; padding-inline:9px; }
+  .lvlbtn .dots { display:none; }
+  .bar { flex-wrap:wrap; }
+  .big-word { letter-spacing:0; }
+}
+
+/* Soft feedback and independent controls for narration, effects and the catch melody. */
+.audio-settings { gap:10px; align-items:center; }
+.audio-settings label:has(input) { flex-direction:row; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:#edf6ff; color:var(--ink); cursor:pointer; }
+.audio-settings input { width:22px; height:22px; accent-color:var(--blue); }
+#soundinfo { margin:0; max-width:80ch; }
+.ans.wrong, .scene .sc.wrong { animation:none; opacity:.38; transition:opacity .32s; }
+.line .g { display:inline-block; transition:color .18s; }
+.line:not(.whole) .lit { color:var(--blue); }
+.question .offer-help, .soundrow .offer-help { outline:4px solid var(--yellow); background:#fff4cf; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<main id="app"></main>
+
+<script>
+(() => {
+  const IMG = '../img/';
+  const POKE = [
+    [25,'Pikachu'],[1,'Bulbasaur'],[4,'Charmander'],[7,'Squirtle'],[133,'Eevee'],[39,'Jigglypuff'],
+    [54,'Psyduck'],[52,'Meowth'],[143,'Snorlax'],[175,'Togepi'],[172,'Pichu'],[129,'Magikarp'],
+    [132,'Ditto'],[79,'Slowpoke'],[37,'Vulpix'],[94,'Gengar'],[95,'Onix'],[6,'Charizard'],[149,'Dragonite'],
+    [150,'Mewtwo'],[151,'Mew'],[152,'Chikorita'],[155,'Cyndaquil'],[158,'Totodile'],[252,'Treecko'],[255,'Torchic'],
+    [258,'Mudkip'],[393,'Piplup'],[448,'Lucario'],[722,'Rowlet'],[725,'Litten'],[728,'Popplio'],
+    [906,'Sprigatito'],[909,'Fuecoco'],[912,'Quaxly'],[196,'Espeon'],[197,'Umbreon'],[470,'Leafeon'],
+    [471,'Glaceon'],[700,'Sylveon'],
+    // second batch, added when the first forty were all caught
+    [2,'Ivysaur'],[3,'Venusaur'],[5,'Charmeleon'],[8,'Wartortle'],[9,'Blastoise'],[26,'Raichu'],
+    [12,'Butterfree'],[35,'Clefairy'],[50,'Diglett'],[58,'Growlithe'],[59,'Arcanine'],[63,'Abra'],
+    [77,'Ponyta'],[104,'Cubone'],[113,'Chansey'],[130,'Gyarados'],[131,'Lapras'],[134,'Vaporeon'],
+    [135,'Jolteon'],[136,'Flareon'],[144,'Articuno'],[145,'Zapdos'],[146,'Moltres'],[147,'Dratini'],
+    [183,'Marill'],[216,'Teddiursa'],[245,'Suicune'],[249,'Lugia'],[250,'Ho-Oh'],[300,'Skitty'],
+    [382,'Kyogre'],[383,'Groudon'],[384,'Rayquaza'],[445,'Garchomp'],[447,'Riolu'],[658,'Greninja'],
+    [778,'Mimikyu'],[810,'Grookey'],[813,'Scorbunny'],[816,'Sobble']
+  ];
+  const nameOf = id => (POKE.find(p => p[0] === id) || [0, 'Pokémon'])[1];
+
+  // Short, sound-pure Dutch words with a clear picture, split into graphemes (sounds).
+  // Level 1: three sounds with a short vowel (kat, vis). Level 2: long vowels, two-letter sounds and four-sound words.
+  const WORDS = [
+    ['vis','🐟','v-i-s'],['kat','🐱','k-a-t'],['bus','🚌','b-u-s'],['pen','🖊️','p-e-n'],['pet','🧢','p-e-t'],
+    ['bal','⚽','b-a-l'],['lam','🐑','l-a-m'],['lip','👄','l-i-p'],['bel','🔔','b-e-l'],['zon','☀️','z-o-n'],
+    ['pan','🍳','p-a-n'],['tas','👜','t-a-s'],['bok','🐐','b-o-k'],['bot','🦴','b-o-t'],['net','🥅','n-e-t'],
+    ['kip','🐔','k-i-p'],['sok','🧦','s-o-k'],['rok','👗','r-o-k'],['jas','🧥','j-a-s'],['vos','🦊','v-o-s'],
+    ['kok','🧑‍🍳','k-o-k'],['man','👨','m-a-n'],['kus','💋','k-u-s'],['hut','🛖','h-u-t'],['wol','🧶','w-o-l'],
+    ['pil','💊','p-i-l'],['sap','🧃','s-a-p'],
+    ['maan','🌙','m-aa-n',2],['raam','🪟','r-aa-m',2],['boom','🌳','b-oo-m',2],['boot','⛵','b-oo-t',2],
+    ['boek','📖','b-oe-k',2],['koe','🐮','k-oe',2],['roos','🌹','r-oo-s',2],['muis','🐭','m-ui-s',2],
+    ['vuur','🔥','v-uu-r',2],['kaas','🧀','k-aa-s',2],['been','🦵','b-ee-n',2],['neus','👃','n-eu-s',2],
+    ['voet','🦶','v-oe-t',2],['uil','🦉','ui-l',2],['duim','👍','d-ui-m',2],['ster','⭐','s-t-e-r',2],
+    ['lamp','💡','l-a-m-p',2],['slak','🐌','s-l-a-k',2],['melk','🥛','m-e-l-k',2],['palm','🌴','p-a-l-m',2],
+    ['tent','⛺','t-e-n-t',2],['wolk','☁️','w-o-l-k',2],['vork','🍴','v-o-r-k',2],['zeep','🧼','z-ee-p',2],
+    ['haan','🐓','h-aa-n',2],['beer','🐻','b-ee-r',2],['peer','🍐','p-ee-r',2],['kerk','⛪','k-e-r-k',2],
+    ['loep','🔍','l-oe-p',2],['ijs','🍦','ij-s',2],['ei','🥚','ei',2],
+    ['zak','🛍️','z-a-k'],['fles','🍾','f-l-e-s',2],['fee','🧚','f-ee',2],['feest','🎉','f-ee-s-t',2],
+    ['fiets','🚲','f-ie-t-s',2],['tram','🚋','t-r-a-m',2],['taart','🎂','t-aa-r-t',2],
+    ['huis','🏠','h-ui-s',2],['deur','🚪','d-eu-r',2],
+    // level 3: sch, ng, nk and two consonants together
+    ['schaap','🐑','sch-aa-p',3],['school','🏫','sch-oo-l',3],['schoen','👟','sch-oe-n',3],['schip','🚢','sch-i-p',3],
+    ['ring','💍','r-i-ng',3],['slang','🐍','s-l-a-ng',3],['bank','🛋️','b-a-n-k',3],['trein','🚂','t-r-ei-n',3],
+    ['brood','🍞','b-r-oo-d',3],['bril','👓','b-r-i-l',3],['klok','⏰','k-l-o-k',3],['kroon','👑','k-r-oo-n',3],
+    ['draak','🐉','d-r-aa-k',3],['vlag','🚩','v-l-a-g',3],['bloem','🌼','b-l-oe-m',3],['stoel','🪑','s-t-oe-l',3],
+    ['spin','🕷️','s-p-i-n',3],['krab','🦀','k-r-a-b',3],['hond','🐶','h-o-n-d',3],['hand','✋','h-a-n-d',3],
+    ['tand','🦷','t-a-n-d',3],['paard','🐴','p-aa-r-d',3],['snoep','🍬','s-n-oe-p',3],['zwaan','🦢','z-w-aa-n',3],
+    ['vlieg','🪰','v-l-ie-g',3],['brief','✉️','b-r-ie-f',3],['strik','🎀','s-t-r-i-k',3],['plant','🪴','p-l-a-n-t',3],
+    // level 4: two or three syllables
+    ['appel','🍎','a-pp-e-l',4],['banaan','🍌','b-a-n-aa-n',4],['tomaat','🍅','t-o-m-aa-t',4],['raket','🚀','r-a-k-e-t',4],
+    ['robot','🤖','r-o-b-o-t',4],['auto','🚗','au-t-o',4],['giraf','🦒','g-i-r-a-f',4],['tijger','🐯','t-ij-g-e-r',4],
+    ['konijn','🐰','k-o-n-ij-n',4],['vlinder','🦋','v-l-i-n-d-e-r',4],['emmer','🪣','e-mm-e-r',4],['koffer','🧳','k-o-ff-e-r',4],
+    ['bezem','🧹','b-e-z-e-m',4],['ballon','🎈','b-a-ll-o-n',4],['sleutel','🔑','s-l-eu-t-e-l',4],['wortel','🥕','w-o-r-t-e-l',4],
+    ['lepel','🥄','l-e-p-e-l',4],['zebra','🦓','z-e-b-r-a',4],['panda','🐼','p-a-n-d-a',4],['kikker','🐸','k-i-kk-e-r',4],
+    ['olifant','🐘','o-l-i-f-a-n-t',4],['dino','🦖','d-i-n-o',4],['gitaar','🎸','g-i-t-aa-r',4],['kasteel','🏰','k-a-s-t-ee-l',4],
+    ['regen','🌧️','r-e-g-e-n',4],['beker','🏆','b-e-k-e-r',4]
+  ].map(([w, e, g, lvl = 1]) => ({ w, e, g: g.split('-'), lvl }));
+  const wordsFor = lvl => WORDS.filter(x => x.lvl <= lvl);
+  const LETTERS = { 1: 'mnrvszbptkljhwf'.split(''), 2: 'mnrvszbptkljhwfd'.split('') };
+  // end-sound questions only use words that end in a single consonant (vis → s)
+  // pictures a child could easily name differently (lam/schaap, zak/tas): kept out of sorting
+  const UNCLEAR = ['lam', 'zak', 'pan', 'net', 'kus', 'lip', 'bot', 'been', 'wol', 'hut', 'palm', 'raam', 'kok', 'loep', 'tas', 'rok', 'pen', 'deur'];
+  const endsWithConsonant = x => LETTERS[2].includes(x.g[x.g.length - 1]);
+  // first-sound game only uses words that start with a single consonant
+  const startsWithConsonant = x => x.g[0].length === 1 && LETTERS[2].includes(x.g[0]);
+  const zoem = x => x.g.map(k => 'klank:' + k);
+  const wordHTML = (x, firstRed) => x.g.map((g, i) => `<span class="g${firstRed && i === 0 ? ' first' : ''}">${g}</span>`).join('');
+  // zoemen made visible: light up each sound in turn, then the whole word
+  const highlights = new WeakMap();
+  function cancelHighlights(el) {
+    for (const id of highlights.get(el) || []) clearTimeout(id);
+    highlights.delete(el);
+  }
+  const zoemShow = (el) => {
+    cancelHighlights(el);
+    const gs = [...el.querySelectorAll('.g')];
+    el.classList.remove('whole'); gs.forEach(g => g.classList.remove('lit'));
+    const ids = gs.map((g, i) => setTimeout(() => g.classList.add('lit'), 150 + i * 550));
+    ids.push(setTimeout(() => el.classList.add('whole'), 300 + gs.length * 550));
+    highlights.set(el, ids);
+  };
+
+  // Pictures for 'Zoek het woord': he reads a word and taps that thing in the picture.
+  // areas: [word, look] are parts of the background. things: [word, emoji, left %, top %, size].
+  // mon: where the Pokémon stands. Level 3 pictures have two of a kind, so both words must be read (de rode auto).
+  const SCENES = [
+    { look: 'day', areas: [['lucht', 'sky'], ['gras', 'ground']], mon: [42, 50],
+      things: [['zon', '☀️', 82, 5, 13], ['wolk', '☁️', 36, 4, 15], ['boom', '🌳', 3, 26, 27], ['huis', '🏠', 66, 33, 21],
+               ['bloem', '🌼', 34, 78, 8], ['bal', '⚽', 60, 80, 7], ['kip', '🐔', 84, 74, 10], ['kat', '🐱', 14, 76, 10]] },
+    { look: 'day beach', areas: [['lucht', 'sky'], ['zee', 'sea'], ['zand', 'sand']], mon: [56, 58],
+      things: [['zon', '☀️', 6, 5, 13], ['wolk', '☁️', 62, 5, 15], ['boot', '⛵', 60, 26, 16], ['vis', '🐟', 22, 46, 10],
+               ['krab', '🦀', 30, 80, 9], ['pet', '🧢', 80, 78, 9], ['bal', '⚽', 12, 76, 8]] },
+    { look: 'night', areas: [['gras', 'ground']], mon: [40, 52],
+      things: [['maan', '🌙', 80, 5, 13], ['ster', '⭐', 24, 6, 8], ['boom', '🌲', 2, 24, 26], ['tent', '⛺', 62, 44, 20],
+               ['vuur', '🔥', 30, 76, 10], ['uil', '🦉', 12, 22, 8], ['vos', '🦊', 84, 78, 10], ['bot', '🦴', 52, 84, 7], ['hut', '🛖', 22, 44, 14]] },
+    { look: 'day farm', areas: [['lucht', 'sky'], ['gras', 'ground'], ['weg', 'road']], mon: [34, 36],
+      things: [['zon', '☀️', 44, 4, 13], ['boom', '🌳', 78, 20, 24], ['koe', '🐄', 3, 44, 15], ['haan', '🐓', 22, 58, 9],
+               ['kip', '🐔', 52, 62, 9], ['ei', '🥚', 70, 68, 6], ['bok', '🐐', 60, 42, 10], ['bus', '🚌', 20, 70, 14]] },
+    { look: 'day', lvl: 3, areas: [[null, 'sky'], [null, 'ground']], mon: [40, 54],
+      things: [['de grote boom', '🌳', 2, 16, 32], ['de kleine boom', '🌳', 80, 40, 13], ['de rode auto', '🚗', 8, 80, 11], ['de blauwe auto', '🚙', 34, 82, 11],
+               ['de gele auto', '🚕', 60, 80, 11], ['de rode appel', '🍎', 62, 56, 7], ['de groene appel', '🍏', 76, 66, 7],
+               ['de grote wolk', '☁️', 40, 2, 20], ['de kleine wolk', '☁️', 76, 8, 9]] },
+    { look: 'room', lvl: 3, areas: [[null, 'wall'], [null, 'floor']], mon: [40, 48],
+      things: [['het rode boek', '📕', 8, 12, 10], ['het groene boek', '📗', 22, 12, 10], ['het blauwe boek', '📘', 36, 12, 10],
+               ['de grote beer', '🧸', 68, 40, 24], ['de kleine beer', '🧸', 8, 62, 11], ['het rode hart', '❤️', 62, 10, 9],
+               ['het blauwe hart', '💙', 76, 10, 9], ['het groene hart', '💚', 90, 10, 9], ['de grote bal', '⚽', 26, 70, 14], ['de kleine bal', '⚽', 52, 82, 6]] },
+  ];
+  const SCENE_G = { gras: 'g-r-a-s', lucht: 'l-u-ch-t', zee: 'z-ee', zand: 'z-a-n-d', weg: 'w-e-g', tent: 't-e-n-t' };
+  const sceneWords = sc => [...sc.areas, ...sc.things].map(t => t[0]).filter(Boolean);
+  // the sounds of a scene word (from the word list when it is there); a phrase is split in words
+  const sceneG = w => w.includes(' ') ? w.split(' ') : (WORDS.find(x => x.w === w) || { g: (SCENE_G[w] || w.split('').join('-')).split('-') }).g;
+  // Cumulative reading steps. A long vowel or two-letter sound stays on one tile.
+  const STEPS = [
+    ['korte woorden', 'm n r v s z b p t k l j h w f a e i o u'],
+    ['aa', 'aa'], ['oo', 'oo'], ['ee', 'ee'], ['oe', 'oe'], ['ui', 'ui'],
+    ['meer klanken', 'd eu uu ij ei ie'], ['vier klanken', ''],
+    ['lastige woorden', 'sch ng g ch'], ['lange woorden', 'au pp mm ff ll kk']
+  ];
+  const alphabet = STEPS.map((_, i) => new Set(STEPS.slice(0, i + 1).flatMap(([, sounds]) => sounds.split(' ').filter(Boolean))));
+  const known = level => alphabet[level - 1] || new Set();
+  const fits = (parts, level) => parts.every(g => known(level).has(g));
+  function stepOf(x) {
+    // Words with multiple syllables or non-transparent spellings are for explicit later levels only.
+    if (x.lvl >= 3) return x.lvl + 6;
+    if (x.g.length > 3) return 8;
+    const index = STEPS.findIndex((_, i) => fits(x.g, i + 1));
+    return index < 0 ? Infinity : index + 1;
+  }
+  const readingLevels = n => ({ levelText: STEPS.slice(0, n).map(s => s[0]), maxLvl: n });
+  const chooseReading = (list, lvl, step) => {
+    const current = list.filter(x => step(x) === lvl), review = list.filter(x => step(x) < lvl);
+    return pick(!current.length || (review.length && Math.random() < .32) ? review : current);
+  };
+
+  // Each set contrasts real words. A spoken target avoids ambiguous picture names.
+  const CASES = [
+    ['vis', 'vos', 'vin'], ['bal', 'bel', 'bol'], ['pen', 'pet', 'pan'],
+    ['bok', 'bot', 'bol'], ['kat', 'mat', 'rat'], ['kip', 'lip', 'wip'],
+    ['mis', 'mus', 'mes'], ['tas', 'jas', 'kas'], ['zon', 'zin', 'zit'],
+    ['maan', 'man', 'baan'], ['ram', 'raam', 'raap'], ['boom', 'boot', 'boon'],
+    ['bos', 'boos', 'boon'], ['been', 'teen', 'meen'], ['zeep', 'zeef', 'zee'],
+    ['boek', 'boef', 'boel'], ['poes', 'poel', 'poep'], ['muis', 'huis', 'buis'],
+    ['tuin', 'puin', 'tuit']
+  ];
+  const splitWord = word => word.match(/aa|oo|ee|oe|ui|./g);
+  const casesFor = level => CASES.filter(group => group.every(w => fits(splitWord(w), level)));
+
+  // Each page pairs one short decodable line with a reveal. Sound effects are never reading targets.
+  const BOOKS = [
+    { id: 'vis', cover: '🎣', title: 'ik vis', pages: [
+      ['ik vis.', 'vis'], ['ik mis!', 'mis'], ['ik ben nat!', 'nat']
+    ] },
+    { id: 'ren', cover: '⚽', title: 'ik ren', pages: [
+      ['ik ren.', 'ren'], ['ik val!', 'val'], ['ik zit.', 'zit']
+    ] },
+    { id: 'kip', cover: '🐣', title: 'tik tik', pages: [
+      ['tik, tik.', 'tik'], ['ik pik.', 'pik'], ['ik ben los!', 'los']
+    ] },
+    { id: 'hap', cover: '🧀', title: 'hap!', pages: [
+      ['ik pak vis.', 'pakvis'], ['ik pak kaas.', 'kaas'], ['ik eet.', 'eet']
+    ] }
+  ];
+  const lineParts = line => line.match(/[a-z]+/g).map(splitWord);
+  const bookLevel = book => {
+    const lines = [book.title, ...book.pages.map(p => p[0])];
+    const index = STEPS.findIndex((_, i) => lines.every(line => fits(lineParts(line).flat(), i + 1)));
+    return index < 0 ? Infinity : index + 1;
+  };
+  const ACTIONS = [
+    ['ik ren', 'ren'], ['ik zit', 'zit'], ['ik val', 'val'], ['ik vis', 'vis'],
+    ['ik pak vis', 'pakvis'], ['ik pak sap', 'sap'], ['ik pak kaas', 'kaas'], ['ik eet', 'eet']
+  ];
+  const actionLevel = line => line.includes('kaas') ? 3 : line.includes('eet') ? 4 : line.startsWith('ik pak') ? 2 : 1;
+  const actionsFor = level => ACTIONS.filter(([line]) =>
+    actionLevel(line) <= level && fits(lineParts(line).flat(), level));
+
+  // The scene game has fewer vowel examples. Introduce clusters after the simple words.
+  const sceneSteps = ['korte woorden', 'aa', 'oo', 'ee', 'ui', 'meer klanken', 'vier klanken', 'lastige woorden', 'korte zinnen'];
+  const sceneStep = w => {
+    if (w.includes(' ')) return 9;
+    if (['lucht', 'weg', 'zand', 'krab', 'bloem', 'gras'].includes(w)) return 8;
+    const g = sceneG(w);
+    if (g.length > 3) return 7;
+    return g.includes('aa') ? 2 : g.includes('oo') ? 3 : g.includes('ee') ? 4 :
+      g.includes('ui') ? 5 : g.some(k => k.length > 1) ? 6 : 1;
+  };
+  const scenePairs = SCENES.flatMap(sc => sceneWords(sc).map(w => [sc, w]));
+  const READING = ['lees', 'zoek', 'doe', 'speur', 'bouw', 'klank', 'sorteer'];
+  const levelMap = { lees: [1, 2, 9, 10], zoek: [1, 2, 9] };
+  function migrate(data) {
+    if (!data || data.v >= 3) return data;
+    for (const [k, levels] of Object.entries(levelMap)) {
+      const map = n => levels[n - 1] || 1;
+      if (data.lvl?.[k]) data.lvl[k] = map(data.lvl[k]);
+      for (const r of data.retry?.[k] || []) r.lvl = map(r.lvl);
+      for (const d of Object.values(data.log || {})) if (d.game === k) {
+        if (d.level) d.level = map(d.level);
+        if (d.top) d.top = map(d.top);
+      }
+    }
+    return data;
+  }
+
+  // ---------- storage ----------
+  // Previews share a host with other repositories. Keep their play history separate.
+  const preview = /(^|\.)githack\.com$/.test(location.hostname);
+  const KEY = 'thiago-pokewereld-2-v1' + (preview ? ':' + location.pathname : '');
+  const fresh = () => ({ v: 3, books: [], caught: [25], lvl: { tel: 1, som: 1, keer: 1, hoeveel: 1, buren: 1, meer: 1, klank: 1, sorteer: 1, lees: 1, zoek: 1, doe: 1, speur: 1, bouw: 1 }, mute: false, audio: { mode: 'zelf', speech: true, effects: true, music: true, math: false }, focus: 'l', voiceName: '' });
+  let S = fresh(), lastRaw = null;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const old = migrate(JSON.parse(raw));
+      S = Object.assign(fresh(), old, { v: 3 });
+      lastRaw = raw;
+      S.lvl = Object.assign(fresh().lvl, old.lvl || {});
+      S.audio = Object.assign(fresh().audio, old.audio || {});
+      // v2 added 'plus over de 10' as sums level 4, so the old minus levels 4 and 5 move up one
+      if (!old.v && S.lvl.som >= 4) S.lvl.som++;
+      // the picture game came later: a child who already reads longer words starts there
+      if (!(old.lvl && old.lvl.zoek)) S.lvl.zoek = Math.min(2, S.lvl.lees);
+    }
+  } catch (e) {}
+  // Progress also goes to the artifact's shared store (when signed in on claude.ai), so a parent can check it from any device.
+  let db = null;
+  let saveTimer = null;
+  // A suspended tab may have missed catches or a parent reset. Only read this edition's save.
+  function syncCollection() {
+    const raw = localStorage.getItem(KEY);
+    if (raw === lastRaw) return false;
+    const latest = raw && JSON.parse(raw);
+    if (!latest || latest.resetAt !== S.resetAt) {
+      // Do not write an old collection back after "Wis alles".
+      location.reload();
+      return null;
+    }
+    S.caught = [...new Set([...latest.caught, ...S.caught])];
+    if (S.books) S.books = [...new Set([...(latest.books || []), ...S.books])];
+    // The same mission bonus may already have been earned or opened in another tab.
+    S.daily = latest.daily;
+    S.week = latest.week;
+    S.bonusQ = latest.bonusQ || 0;
+    lastRaw = raw;
+    // Two writes can overlap. Repair just the missing catches in the newer save.
+    if (S.caught.some(id => !latest.caught.includes(id)) && localStorage.getItem(KEY) === raw) {
+      const repaired = JSON.stringify({ ...latest, caught: S.caught });
+      localStorage.setItem(KEY, repaired);
+      lastRaw = repaired;
+    }
+    return true;
+  }
+
+  const save = (reset = false) => {
+    try {
+      if (reset) S.resetAt = Date.now();
+      else if (syncCollection() === null) return;
+      const raw = JSON.stringify(S);
+      localStorage.setItem(KEY, raw);
+      lastRaw = raw;
+    } catch (e) {}
+    if (!db) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => db.doc('progress/state').set({ v: 3, caught: S.caught, books: S.books, lvl: S.lvl, updated: Date.now() }).catch(() => {}), 400);
+  };
+  const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dayCache = {};
+  let logChain = Promise.resolve();
+  // one document per day per game: totals plus the last few mistakes
+  // the same day-per-game record is also kept on the device itself (S.log), so the parent page works on GitHub Pages
+  let lastAnswerAt = 0;
+  const localDay = key => {
+    S.log = S.log || {};
+    const id = `${today()}_${key}`;
+    return S.log[id] || (S.log[id] = { date: today(), game: key, answered: 0, firstTry: 0, wrong: 0, catches: 0, secs: 0, misses: [] });
+  };
+  const logLocal = (key, ok, firstTry, item, picked, helped = false) => {
+    const d = localDay(key);
+    const now = Date.now();
+    // play time: time between answers, capped so a break doesn't count
+    if (lastAnswerAt) d.secs = (d.secs || 0) + Math.min(60, Math.round((now - lastAnswerAt) / 1000));
+    lastAnswerAt = now;
+    if (ok) { d.answered++; if (firstTry) d.firstTry++; if (helped) d.helped = (d.helped || 0) + 1; }
+    else { d.wrong++; d.misses = [...d.misses, `${item} → ${picked}`].slice(-30); }
+    // the level he ended on, and the highest one he played that day
+    d.level = S.lvl[key]; d.top = Math.max(d.top || 0, S.lvl[key]);
+    // keep about two months of history
+    const cutoff = today(new Date(Date.now() - 62 * 864e5));
+    for (const k of Object.keys(S.log)) if (S.log[k].date < cutoff) delete S.log[k];
+    save();
+  };
+  const logAnswer = (key, ok, firstTry, item, picked, helped = false) => {
+    logLocal(key, ok, firstTry, item, picked, helped);
+    if (!db) return;
+    logChain = logChain.then(async () => {
+      const id = `${today()}_${key}`;
+      const ref = db.collection('days').doc(id);
+      if (!dayCache[id]) {
+        const snap = await ref.get().catch(() => null);
+        dayCache[id] = (snap && snap.exists && { ...snap.data(), misses: [...(snap.data().misses || [])] }) || { date: today(), game: key, answered: 0, firstTry: 0, wrong: 0, catches: 0, misses: [] };
+      }
+      const d = dayCache[id];
+      if (ok) { d.answered++; if (firstTry) d.firstTry++; if (helped) d.helped = (d.helped || 0) + 1; }
+      else { d.wrong++; d.misses = [...d.misses, `${item} → ${picked}`].slice(-30); }
+      d.level = S.lvl[key]; d.top = Math.max(d.top || 0, S.lvl[key]); d.updated = Date.now();
+      await ref.set(d).catch(() => {});
+    });
+  };
+  const logCatch = (key) => {
+    localDay(key).catches++; save();
+    if (!db) return;
+    logChain = logChain.then(async () => {
+      const id = `${today()}_${key}`;
+      const d = dayCache[id]; if (!d) return;
+      d.catches = (d.catches || 0) + 1;
+      await db.collection('days').doc(id).set(d).catch(() => {});
+    });
+  };
+
+  // A single mute switch overrides all three channels without losing the parent's preferences.
+  const enabled = channel => !S.mute && S.audio[channel];
+  const guided = () => enabled('speech') && S.audio.mode === 'samen';
+  function autoPrompt(key, task) {
+    if (!enabled('speech')) return [];
+    if (!READING.includes(key)) return S.audio.math ? task.spoken : [];
+    if (guided()) return task.spoken;
+    return task.listen || [];
+  }
+
+  // Short, locally generated sounds. No downloads, continuous background music or speech required.
+  const sounding = new Set();
+  function stopCues() {
+    for (const source of sounding) { try { source.stop(); } catch {} }
+    sounding.clear();
+  }
+  function cue(name) {
+    if (!enabled(name === 'catch' ? 'music' : 'effects') || !actx) return;
+    try {
+      const now = actx.currentTime;
+      function play(source, node, offset, duration, volume) {
+        const start = now + offset, gain = actx.createGain();
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + .009);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        node.connect(gain); gain.connect(actx.destination);
+        sounding.add(source);
+        source.onended = () => { sounding.delete(source); gain.disconnect(); };
+        source.start(start); source.stop(start + duration);
+      }
+      function note(hz, offset, duration, volume, end = hz) {
+        const osc = actx.createOscillator();
+        osc.frequency.setValueAtTime(hz, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(end, now + offset + duration);
+        play(osc, osc, offset, duration, volume);
+      }
+      function rustle(offset, duration, hz, volume) {
+        const buffer = actx.createBuffer(1, Math.ceil(actx.sampleRate * duration), actx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        const src = actx.createBufferSource(), filter = actx.createBiquadFilter();
+        src.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = hz;
+        src.connect(filter);
+        play(src, filter, offset, duration, volume);
+      }
+      switch (name) {
+        case 'right': note(880, .05, .45, .075); note(1320, .09, .3, .025); break;
+        case 'tile': note(710, 0, .07, .09, 270); break;
+        case 'page': rustle(0, .16, 1250, .18); rustle(.08, .22, 2400, .09); break;
+        case 'nat':
+          rustle(0, .64, 1900, .23);
+          [310, 460, 390, 610].forEach((hz, i) => note(hz, i * .075, .14, .06, hz * 2.2));
+          break;
+        case 'val': note(195, 0, .35, .15, 58); rustle(.02, .25, 490, .21); break;
+        case 'tik': case 'pik': [0, .19].forEach(t => note(590, t, .08, .08, 360)); break;
+        case 'los': [0, .2].forEach(t => note(1290, t, .14, .052, 2360)); break;
+        case 'eet': [0, .16].forEach(t => rustle(t, .14, 1100, .22)); break;
+        case 'catch':
+          [523, 659, 784, 1047, 988, 1175, 1319].forEach((hz, i) =>
+            note(hz, i * .115, i === 6 ? .7 : .29, .078));
+          break;
+      }
+    } catch { /* The visual reward always works, even without Web Audio. */ }
+  }
+
+  // ---------- speech ----------
+  // The iPad's own Dutch voice (Xander/Claire) by default. Built-in computer recordings (voice.json: phrase -> mp3,
+  // played with Web Audio) are an optional fallback for devices without a Dutch voice.
+  let clips = null, actx = null;
+  const decoded = {};
+  let playToken = 0, playing = null;
+  // The original voice pack predates the f and ie words.
+  let loading;
+  const extras = ['f', 'ie'];
+  const loadClips = () => loading ||= Promise.all([
+    fetch('../voice.json').then(r => r.json()),
+    ...extras.map(g => fetch('klank-' + g + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null))
+  ]).then(([pack, ...audio]) => {
+    extras.forEach((g, i) => {
+      if (audio[i]) pack['klank:' + g] ||= btoa(String.fromCharCode(...new Uint8Array(audio[i])));
+    });
+    clips = pack;
+  }).catch(() => { loading = null; });
+  loadClips();
+  const unlock = () => {
+    try {
+      if (S.mute) return;
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== 'running') actx.resume();
+      // a silent buffer unlocks audio on iOS
+      const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource(); src.buffer = b; src.connect(actx.destination); src.start(0);
+    } catch (e) {}
+  };
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('touchend', unlock, true);
+  const b64buf = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+  const getBuf = key => decoded[key] || (decoded[key] = new Promise((res, rej) => actx.decodeAudioData(b64buf(clips[key]), res, rej)));
+  const stopAll = () => { playToken++; try { playing && playing.stop(); } catch (e) {} playing = null; if (window.speechSynthesis) speechSynthesis.cancel(); };
+
+  let voice = null;
+  const allVoices = () => (window.speechSynthesis ? speechSynthesis.getVoices() : []);
+  const dutchVoices = () => allVoices().filter(v => /^nl([-_]|$)/i.test(v.lang || ''));
+  const pickVoice = () => {
+    const vs = dutchVoices();
+    voice = (S.voiceName && allVoices().find(v => v.name === S.voiceName))
+         || vs.find(v => /nl[-_]NL/i.test(v.lang) && /(Premium|Enhanced|Verbeterd)/i.test(v.name))
+         || vs.find(v => /nl[-_]NL/i.test(v.lang) && /(Xander|Claire|Ellen|Google)/i.test(v.name))
+         || vs.find(v => /nl[-_]NL/i.test(v.lang)) || vs[0] || null;
+    return voice;
+  };
+  if (window.speechSynthesis) {
+    pickVoice(); speechSynthesis.onvoiceschanged = pickVoice;
+    let tries = 0; const poll = setInterval(() => { if (pickVoice() || ++tries > 20) clearInterval(poll); }, 250);
+  }
+  // Pokémon names should sound English, but switching to an English voice adds a pause and a second voice,
+  // so the Dutch voice reads them from a Dutch spelling of the English pronunciation.
+  const SOUND = {
+    Pikachu: 'Piekatsjoe', Bulbasaur: 'Bulbasor', Charmander: 'Tsjarmender', Squirtle: 'Skwurtul', Eevee: 'Iewie',
+    Jigglypuff: 'Djiggeliepuf', Psyduck: 'Saaiduk', Meowth: 'Mie-ouf', Snorlax: 'Snorlaks', Togepi: 'Toogeepie',
+    Pichu: 'Pietsjoe', Magikarp: 'Medjiekarp', Ditto: 'Dittoo', Slowpoke: 'Sloopook', Vulpix: 'Vulpiks',
+    Gengar: 'Genggar', Onix: 'Oonix', Charizard: 'Tsjarriezard', Dragonite: 'Dreggonaait', Mewtwo: 'Mjoe-toe', Mew: 'Mjoe', Chikorita: 'Tsjiekoorieta',
+    Cyndaquil: 'Sindakwil', Totodile: 'Tootoodaail', Treecko: 'Triekoo', Torchic: 'Tortsjik', Mudkip: 'Mudkip',
+    Piplup: 'Piplup', Lucario: 'Loekaarioo', Rowlet: 'Roolet', Litten: 'Litten', Popplio: 'Popplieoo',
+    Sprigatito: 'Spriegatietoo', Fuecoco: 'Foeweekookoo', Quaxly: 'Kweksli', Espeon: 'Espiejon', Umbreon: 'Umbriejon',
+    Leafeon: 'Liefiejon', Glaceon: 'Gleesiejon', Sylveon: 'Silviejon', 'Pokémon': 'Pookeemon', 'Pokébal': 'Pookeebal',
+    Ivysaur: 'Aivisor', Venusaur: 'Vienusor', Charmeleon: 'Tsjarmielejon', Wartortle: 'Wortortul', Blastoise: 'Blestojs', Raichu: 'Raaitsjoe',
+    Butterfree: 'Butterfrie', Clefairy: 'Klefferie', Diglett: 'Diglet', Growlithe: 'Graulief', Arcanine: 'Arkenaain', Abra: 'Abra',
+    Ponyta: 'Poonieta', Cubone: 'Kjoeboon', Chansey: 'Tsjensie', Gyarados: 'Gaijarados', Lapras: 'Lepras', Vaporeon: 'Veepooriejon',
+    Jolteon: 'Djoltiejon', Flareon: 'Flèriejon', Articuno: 'Artiekoenoo', Zapdos: 'Zepdos', Moltres: 'Moltres', Dratini: 'Dratienie',
+    Marill: 'Merril', Teddiursa: 'Teddie-ursa', Suicune: 'Swiekoen', Lugia: 'Loedjia', 'Ho-Oh': 'Hoo-oo', Skitty: 'Skittie',
+    Kyogre: 'Kai-ooger', Groudon: 'Graudon', Rayquaza: 'Reekweeza', Garchomp: 'Gartsjomp', Riolu: 'Rie-ooloe', Greninja: 'Grenindja',
+    Mimikyu: 'Mimmiekjoe', Grookey: 'Groekie', Scorbunny: 'Skorbunnie', Sobble: 'Sobbel'
+  };
+  const SOUND_RE = new RegExp(`(${Object.keys(SOUND).sort((a, b) => b.length - a.length).join('|')})`, 'g');
+  const PAUSE = '|pause|';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const deviceSay = text => new Promise(done => {
+    if (!enabled('speech') || !window.speechSynthesis) return done();
+    try {
+      // iPad hands out fresh voice objects; a stale one is silently replaced by the English default
+      pickVoice();
+      const u = new SpeechSynthesisUtterance(text.replace(SOUND_RE, m => SOUND[m]));
+      if (voice) { u.voice = voice; u.lang = voice.lang.replace('_', '-'); } else u.lang = 'nl-NL';
+      u.rate = .88;
+      u.onend = u.onerror = () => done();
+      setTimeout(done, 1500 + text.length * 90);
+      speechSynthesis.speak(u);
+    } catch (e) { done(); }
+  });
+  // Use the bundled Dutch phoneme clips even with an iPad voice. Never speak a letter name.
+  async function playClip(key, token) {
+    if (!enabled('speech') || !actx || !clips?.[key]) return false;
+    try {
+      if (actx.state !== 'running') await Promise.race([actx.resume(), wait(350)]);
+      if (actx.state !== 'running') return false;
+      const buffer = await getBuf(key);
+      if (token !== playToken) return true;
+      await new Promise(done => {
+        const src = actx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(actx.destination);
+        src.onended = done;
+        playing = src;
+        src.start();
+        setTimeout(done, buffer.duration * 1000 + 300);
+      });
+      return true;
+    } catch { return false; }
+  }
+  async function say(...parts) {
+    if (!enabled('speech')) return;
+    stopAll();
+    const token = playToken;
+    const useClips = S.voiceName === 'builtin' && parts.every(p => p === PAUSE || clips?.[p]);
+    if (!useClips && !parts.some(p => p.startsWith('klank:'))) {
+      const groups = parts.join(' ').split(PAUSE).map(t => t.trim()).filter(Boolean);
+      for (let i = 0; i < groups.length; i++) {
+        if (i) await wait(700);
+        if (token !== playToken) return;
+        if (!voice && groups.length === 1 && await playClip(groups[i], token)) continue;
+        await deviceSay(groups[i]);
+      }
+      return;
+    }
+    for (const p of parts) {
+      if (token !== playToken) return;
+      if (p === PAUSE) { await wait(700); continue; }
+      if (p.startsWith('klank:') || useClips) {
+        if (await playClip(p, token) || p.startsWith('klank:')) continue;
+      }
+      if (token === playToken) await deviceSay(p);
+    }
+  }
+
+  // The highlight follows the real duration of each clip. If a clip is missing, show the sequence and read the whole word.
+  async function blend(el, x) {
+    stopAll();
+    cancelHighlights(el);
+    const token = playToken, spans = [...el.querySelectorAll('.g')];
+    el.classList.remove('whole');
+    spans.forEach(s => s.classList.remove('lit'));
+    const sounds = zoem(x);
+    if (enabled('speech') && !clips) await Promise.race([loadClips(), wait(600)]);
+    const audible = enabled('speech') && stepOf(x) <= 8 && sounds.every(k => clips?.[k]);
+    for (const [i, k] of sounds.entries()) {
+      if (!el.isConnected || token !== playToken) return;
+      spans[i]?.classList.add('lit');
+      if (!audible || !await playClip(k, token)) await wait(490);
+    }
+    if (!el.isConnected || token !== playToken) return;
+    el.classList.add('whole');
+    say(x.w);
+  }
+
+  // Replaying the dictation is part of the task. Only the extra sound model is help.
+  function listenPanel(stage, w, g, picture = '') {
+    stage.innerHTML = `<div class="row soundrow">
+      <button class="chip replay" aria-label="hoor het woord">${picture} 🔊</button>
+      <button class="chip model" data-help>Zoem mee</button></div>
+      <div class="big-word modelword" hidden>${wordHTML({g})}</div>`;
+    const example = stage.querySelector('.modelword');
+    stage.querySelector('.replay').onclick = () => say(w);
+    stage.querySelector('.model').onclick = () => {
+      example.hidden = false;
+      blend(example, {w, g});
+    };
+    if (!enabled('speech')) {
+      const replay = stage.querySelector('.replay');
+      if (picture) replay.replaceWith($(`<span class="replay">${picture}</span>`));
+      else { replay.remove(); example.hidden = false; }
+    } else if (!voice) {
+      const parent = $('<button class="chip" data-help>Samen lezen</button>');
+      parent.onclick = () => { example.hidden = false; zoemShow(example); };
+      stage.querySelector('.row').append(parent);
+    }
+  }
+
+
+  // ---------- helpers ----------
+  const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const app = document.getElementById('app');
+  const ballHTML = (cls = '') => `<span class="ball ${cls}"></span>`;
+  const dotsHTML = (n, max) => `<span class="dots" aria-label="niveau ${n}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const BALLS = 8; // correct answers needed to catch a Pokémon
+  const PRAISE = ['Goed zo!', 'Super!', 'Knap hoor!', 'Ja, goed!', 'Top!', 'Wauw!'];
+  const numberChoices = (n, lo, hi, count = 3) => {
+    const set = new Set([n]);
+    const near = shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3].filter(x => x >= lo && x <= hi && x !== n));
+    for (const x of near) { if (set.size >= count) break; set.add(x); }
+    return shuffle([...set]);
+  };
+
+  // ---------- games ----------
+  const GAMES = {
+    tel: {
+      title: 'Tellen', sub: 'Hoeveel Pokémon zie je?', art: '1 2 3', peek: 25, maxLvl: 5,
+      levelText: ['tot 5', 'tot 10', 'tot 15', 'tot 20', 'tot 30'],
+      make(lvl) {
+        const max = [5, 10, 15, 20, 30][lvl - 1], min = lvl === 1 ? 1 : lvl === 5 ? 21 : max - 7;
+        const n = rnd(min, max);
+        const id = pick(S.caught.length > 3 ? S.caught : POKE.slice(0, 8).map(p => p[0]));
+        const name = nameOf(id);
+        let counted = 0;
+        return {
+          q: `Hoeveel ${name} zie je?`, spoken: [`Hoeveel ${name} zie je?`],
+          answer: n, choices: numberChoices(n, 1, Math.max(20, max)),
+          render(stage) {
+            stage.innerHTML = '';
+            // rows of five in blocks of ten, like a rekenrek, so he can see 5 and 10 at a glance
+            const blocks = $(`<div class="blocks"></div>`);
+            let block;
+            for (let i = 0; i < n; i++) {
+              if (i % 10 === 0) { block = $(`<div class="block"></div>`); blocks.append(block); }
+              const b = $(`<button class="mon" aria-label="${name}"><img src="${IMG}${id}.png" alt=""></button>`);
+              b.style.transform = `rotate(${rnd(-6, 6)}deg)`;
+              b.onclick = () => { if (b.classList.contains('counted')) return; counted++; b.classList.add('counted'); b.append($(`<b>${counted}</b>`)); if (S.audio.math) say(String(counted)); };
+              block.append(b);
+            }
+            stage.append(blocks);
+            stage.append($(`<div class="hint">Tik op elke ${name} om mee te tellen.</div>`));
+          },
+          after: [String(n), name], item: `tel ${n}`
+        };
+      }
+    },
+    som: {
+      title: 'Sommen', sub: 'Plus en min met Pokéballen', art: '2 + 3', peek: 4, maxLvl: 7,
+      levelText: ['plus tot 5', 'plus tot 10', 'plus tot 20', 'plus over de 10', 'min tot 10', 'min tot 20', 'min over de 10'],
+      make(lvl) {
+        let a, b, n, minus = lvl >= 5;
+        if (lvl === 4) {
+          // crossing ten: two numbers below 10 that make more than 10 (7 + 5)
+          a = rnd(2, 9); b = rnd(Math.max(2, 11 - a), 9); n = a + b;
+        } else if (lvl === 7) {
+          // crossing ten backwards: from above 10 to below 10 (13 − 5)
+          a = rnd(11, 18); b = rnd(a - 9, 9); n = a - b;
+        } else if (!minus) {
+          const max = [5, 10, 20][lvl - 1];
+          n = rnd(lvl === 1 ? 2 : 4, max); a = rnd(1, n - 1); b = n - a;
+          // at level 3 sometimes start from 10 or more (only when the total allows it, so b stays positive)
+          if (lvl === 3 && n >= 11 && a < 10 && b < 10 && Math.random() < .5) { a = rnd(10, Math.min(15, n - 1)); b = n - a; }
+        } else {
+          const max = lvl === 5 ? 10 : 20;
+          a = rnd(3, max); b = rnd(1, Math.min(a - 1, lvl === 5 ? 5 : 9)); n = a - b;
+        }
+        const op = minus ? '−' : '+', word = minus ? 'min' : 'plus';
+        // Help for plus sums: both groups together in frames of ten (two rows of five), the second number in blue.
+        // Over ten you can see it: first fill the ten, then the rest (5 + 6 = 5 + 5 + 1).
+        const frames = stage => {
+          const sum = stage.querySelector('.sum');
+          if (minus || !sum || sum.classList.contains('framed')) return;
+          const cells = Array.from({ length: Math.ceil(n / 10) * 10 }, (_, i) => i < a ? ballHTML() : i < n ? ballHTML('two') : '<span class="slot"></span>');
+          sum.classList.add('framed');
+          sum.innerHTML = Array.from({ length: cells.length / 10 }, (_, f) => `<div class="group ten">${cells.slice(f * 10, f * 10 + 10).join('')}</div>`).join('');
+          const split = a < 10 && n > 10 ? `${a} + ${10 - a} + ${n - 10}` : '';
+          const hint = stage.querySelector('.hint') || stage.appendChild($(`<div class="hint"></div>`));
+          hint.innerHTML = n > 10 ? `Maak eerst de tien vol${split ? `: <b>${a} + ${b} = ${split}</b>` : ''}. Tien en nog ${n - 10} erbij.` : 'Rood en blauw samen. Tel ze maar.';
+        };
+        return {
+          q: `${a} ${word} ${b} is…?`, spoken: [`${a} ${word}`, `${b} is?`],
+          answer: n, choices: numberChoices(n, 1, 20),
+          wrongSay: minus ? [] : [n > 10 ? 'Kijk, maak eerst de tien vol.' : 'Kijk, tel ze samen.'],
+          onWrong: frames,
+          reveal(stage) { if (n > 10) frames(stage); stage.querySelector('.eq .q').textContent = n; },
+          render(stage) {
+            const group = (count, goneFrom = Infinity) => `<div class="group">${Array.from({ length: count }, (_, i) => ballHTML(i >= goneFrom ? 'gone' : '')).join('')}</div>`;
+            stage.innerHTML = '';
+            const sum = minus
+              ? $(`<div class="sum">${group(a, a - b)}</div>`)
+              : $(`<div class="sum">${group(a)}<span class="op">+</span>${group(b)}</div>`);
+            stage.append(sum);
+            stage.append($(`<div class="eq">${a} ${op} ${b} = <span class="q">?</span></div>`));
+            if (minus) stage.append($(`<div class="hint">${b} Pokéballen rollen weg. Hoeveel blijven er over?</div>`));
+          },
+          after: [`${a} ${word}`, `${b} is`, String(n)], item: `${a} ${op} ${b}`
+        };
+      }
+    },
+    keer: {
+      title: 'Keer', sub: 'Groepjes Pokéballen tellen', art: '3 × 2', peek: 25, maxLvl: 3,
+      levelText: ['groepjes van 2', 'groepjes van 2, 5 en 10', 'groepjes van 2 t/m 5 en 10'],
+      make(lvl) {
+        const size = pick([[2], [2, 5, 10], [2, 3, 4, 5, 10]][lvl - 1]);
+        const groups = rnd(size === 10 ? 1 : 2, size === 10 ? 3 : (lvl === 1 ? 4 : 5));
+        const n = groups * size;
+        const own = shuffle(S.caught.length >= 5 ? S.caught : [25, 1, 4, 7, 133, 39]);
+        const ids = Array.from({ length: groups }, (_, i) => own[i % own.length]);
+        const balls = k => `<div class="group">${Array.from({ length: k }, () => ballHTML()).join('')}</div>`;
+        const groupWord = groups === 1 ? 'groepje' : 'groepjes';
+        // from level 2 the sum is written as well, so the × sign gets a meaning
+        return {
+          q: `${groups} ${groupWord} van ${size}. Hoeveel ballen samen?${lvl > 1 ? ` <small>(${groups} × ${size})</small>` : ''}`,
+          spoken: [`${groups} ${groupWord} van ${size}. Hoeveel Pokéballen zijn het samen?`],
+          answer: n, choices: numberChoices(n, 1, Math.max(12, n + 4)),
+          render(stage) {
+            stage.innerHTML = `<div class="owners keer">${ids.map(id => `<div class="owner"><img src="${IMG}${id}.png" alt="">${balls(size)}</div>`).join('')}</div>`;
+          },
+          after: [`${groups} keer ${size} is ${n}`], item: `${groups} × ${size}`
+        };
+      }
+    },
+    hoeveel: {
+      title: 'Hoeveel is…', sub: 'Zoek het groepje bij het getal', art: '7 → ●●', peek: 39, maxLvl: 4,
+      levelText: ['tot 5', 'tot 10', 'tot 20', 'tot 50, staven van tien'],
+      make(lvl) {
+        if (lvl === 4) {
+          // tens and ones: a rod is ten balls. Wrong choices swap the digits or are ten or one off.
+          const n = rnd(21, 50), t = Math.floor(n / 10), u = n % 10;
+          const swapped = u * 10 + t;
+          const others = shuffle([swapped, n + 10, n - 10, n + 1, n - 1].filter(k => k !== n && k >= 11 && k <= 59 && k !== 0)).filter((k, i, all) => all.indexOf(k) === i);
+          // always offer the swapped number when it exists (34 and 43), that is the mistake to learn from
+          const pickd = swapped !== n && swapped >= 11 ? [swapped, others.find(k => k !== swapped)] : others.slice(0, 2);
+          const opts = shuffle([n, ...pickd]);
+          const rods = k => `<span class="rods">${'<i class="rod"></i>'.repeat(Math.floor(k / 10))}<span class="units">${'<i></i>'.repeat(k % 10)}</span></span>`;
+          return {
+            q: `Waar zijn er ${n}?`, spoken: [`Waar zijn er ${n}?`],
+            answer: n, choices: opts, kind: 'grid', labels: Object.fromEntries(opts.map(k => [k, rods(k)])),
+            render(stage) { stage.innerHTML = `<div class="bignum">${n}</div><div class="hint">Een staaf is tien ballen.</div>`; },
+            after: [`${n}. ${t} tientallen en ${u}`], item: `hoeveel ${n}`
+          };
+        }
+        const max = [5, 10, 20][lvl - 1];
+        const n = rnd(lvl === 1 ? 1 : 3, max);
+        const opts = numberChoices(n, 1, max + 2);
+        // groups in rows of five, like the counting game
+        const grid = k => `<span class="mini">${Array.from({ length: k }, () => '<i></i>').join('')}</span>`;
+        return {
+          q: `Waar zijn er ${n}?`, spoken: [`Waar zijn er ${n}?`],
+          answer: n, choices: opts, kind: 'grid', labels: Object.fromEntries(opts.map(k => [k, grid(k)])),
+          render(stage) { stage.innerHTML = `<div class="bignum">${n}</div>`; },
+          after: [String(n)], item: `hoeveel ${n}`
+        };
+      }
+    },
+    buren: {
+      title: 'Buurgetallen', sub: 'Welk getal komt ervoor of erna?', art: '6 _ 8', peek: 143, maxLvl: 5,
+      levelText: ['erna, tot 10', 'ervoor en erna, tot 10', 'ervoor en erna, tot 20', 'ervoor en erna, tot 50', 'ervoor en erna, tot 100'],
+      make(lvl) {
+        const max = [10, 10, 20, 50, 100][lvl - 1], low = lvl === 4 ? 19 : lvl === 5 ? 49 : 1;
+        const before = lvl > 1 && Math.random() < .5;
+        const k = before ? rnd(low + 1, max) : rnd(low, max - 1);
+        const n = before ? k - 1 : k + 1;
+        const from = Math.max(1, Math.min(k - 2, max - 4));
+        const line = Array.from({ length: 5 }, (_, i) => from + i);
+        const word = before ? 'vóór' : 'na';
+        return {
+          q: `Welk getal komt ${word} ${k}?`, spoken: [`Welk getal komt ${before ? 'voor' : 'na'} ${k}?`],
+          answer: n, choices: numberChoices(n, 1, max),
+          render(stage) {
+            stage.innerHTML = `<div class="numline">${line.map(v => v === n ? '<span class="gap">?</span>' : `<span class="${v === k ? 'here' : ''}">${v}</span>`).join('')}</div>`;
+          },
+          reveal(stage) { const g = stage.querySelector('.gap'); g.textContent = n; g.classList.add('found'); },
+          after: [`${n} komt ${before ? 'voor' : 'na'} ${k}`], item: `${before ? 'voor' : 'na'} ${k}`
+        };
+      }
+    },
+    meer: {
+      title: 'Meer of minder', sub: 'Wie heeft er meer? Eerlijk delen', art: '● < ●●', peek: 1, maxLvl: 5,
+      levelText: ['meer, tot 5', 'meer of minder, tot 10', 'eerlijk delen met 2', 'eerlijk delen met 3', 'eerlijk delen met 4'],
+      make(lvl) {
+        const ids = shuffle(S.caught.length >= 4 ? S.caught : [25, 1, 4, 7, 133]).slice(0, 4);
+        const balls = k => `<div class="group">${Array.from({ length: k }, () => ballHTML()).join('')}</div>`;
+        if (lvl <= 2) {
+          const max = lvl === 1 ? 5 : 10;
+          let a = rnd(1, max), b = rnd(1, max);
+          while (b === a) b = rnd(1, max);
+          const askMore = lvl === 1 || Math.random() < .5;
+          const [ia, ib] = ids, na = nameOf(ia), nb = nameOf(ib);
+          const winner = (askMore ? a > b : a < b) ? na : nb;
+          const card = (id, k) => `<div class="owner"><img src="${IMG}${id}.png" alt="">${balls(k)}</div>`;
+          return {
+            q: `Wie heeft er ${askMore ? 'meer' : 'minder'} Pokéballen?`, spoken: [`Wie heeft er ${askMore ? 'meer' : 'minder'} Pokéballen?`],
+            answer: winner, choices: [na, nb], kind: 'name', labels: { [na]: na, [nb]: nb },
+            render(stage) { stage.innerHTML = `<div class="owners">${card(ia, a)}${card(ib, b)}</div>`; },
+            after: [`${na} heeft ${a}, ${nb} heeft ${b}`], item: `${askMore ? 'meer' : 'minder'} ${a}–${b}`
+          };
+        }
+        const p = lvl - 1, k = lvl === 5 ? rnd(2, 4) : rnd(1, lvl === 3 ? 5 : 3), t = k * p;
+        const who = ids.slice(0, p);
+        return {
+          q: `Verdeel ${t} Pokéballen eerlijk. Hoeveel krijgt ieder?`, spoken: [`Verdeel ${t} Pokéballen eerlijk over ${p} Pokémon. Hoeveel krijgt ieder?`],
+          answer: k, choices: numberChoices(k, 1, 10),
+          render(stage) {
+            stage.innerHTML = `<div class="share">${balls(t)}</div><div class="owners">${who.map(id => `<div class="owner"><img src="${IMG}${id}.png" alt=""><div class="group empty"></div></div>`).join('')}</div>`;
+          },
+          // show the sharing out, one ball each in turn
+          reveal(stage) {
+            const pile = [...stage.querySelectorAll('.share .ball')], bins = [...stage.querySelectorAll('.owner .group')];
+            pile.forEach((b, i) => setTimeout(() => { bins[i % p].append(b); }, 150 + i * 160));
+          },
+          after: [`Ieder krijgt ${k}`], item: `delen ${t} over ${p}`
+        };
+      }
+    },
+    klank: {
+      title: 'Klanken', sub: 'Met welke klank begint het?', art: 'v…', peek: 7, maxLvl: 4,
+      levelText: ['beginklank, 3 letters', 'beginklank, 4 letters', 'eindklank, 3 letters', 'eindklank, 4 letters'],
+      make(lvl) {
+        const end = lvl >= 3, size = lvl % 2 ? 1 : 2;
+        const at = x => end ? x.g[x.g.length - 1] : x.g[0];
+        let pool = wordsFor(size).filter(end ? endsWithConsonant : startsWithConsonant);
+        // letter of the week: about half of the words have it in the asked place
+        const focusWords = pool.filter(x => S.focus && at(x) === S.focus);
+        if (focusWords.length && Math.random() < .5) pool = focusWords;
+        const x = pick(pool), f = at(x);
+        const opts = new Set([f]);
+        for (const l of shuffle(LETTERS[size])) { if (opts.size >= size + 2) break; opts.add(l); }
+        const question = end ? 'Met welke klank eindigt' : 'Met welke klank begint';
+        return {
+          q: `${question} dit woord?`, spoken: [question, x.w], listen: [x.w],
+          answer: f, choices: shuffle([...opts]), kind: 'letter',
+          render(stage) {
+            stage.innerHTML = '';
+            const pic = $(`<button class="big-emoji" style="background:none" aria-label="${x.w}">${x.e}</button>`);
+            pic.onclick = () => say(x.w);
+            stage.append(pic);
+            stage.append($(`<div class="hint">${enabled('speech') ? 'Tik op het plaatje om het woord te horen.' : 'Zeg het woord.'}</div>`));
+          },
+          after: [x.w], item: `${x.w} (${end ? 'eindklank' : 'beginklank'})`,
+          reveal(stage) {
+            const w = $(`<div class="big-word">${x.g.map((g, i) => `<span class="g${(end ? i === x.g.length - 1 : i === 0) ? ' first' : ''}">${g}</span>`).join('')}</div>`);
+            stage.querySelector('.hint').replaceWith(w); zoemShow(w);
+          }
+        };
+      }
+    },
+    sorteer: {
+      title: 'Sorteren', sub: 'Welk woord begint hetzelfde?', art: 'b · s', peek: 133, maxLvl: 4, noRetry: true,
+      levelText: ['beginklank, 2 ballen', 'beginklank, 3 ballen', 'eindklank, 2 ballen', 'eindklank, 3 ballen'],
+      // each Pokébal starts with one example picture; new pictures go to the ball whose
+      // example sounds the same at the start (or end). One round keeps the same balls.
+      start(lvl) {
+        const end = lvl >= 3, n = lvl % 2 ? 2 : 3;
+        const at = x => end ? x.g[x.g.length - 1] : x.g[0];
+        const words = WORDS.filter(x => x.lvl <= 2 && !UNCLEAR.includes(x.w) && (end ? endsWithConsonant(x) : startsWithConsonant(x)));
+        const counts = {};
+        words.forEach(x => (counts[at(x)] = counts[at(x)] || []).push(x));
+        const usable = Object.keys(counts).filter(l => counts[l].length >= 3);
+        let letters = shuffle(usable).slice(0, n);
+        if (S.focus && usable.includes(S.focus) && !letters.includes(S.focus)) letters[0] = S.focus;
+        const examples = Object.fromEntries(letters.map(l => [l, pick(counts[l])]));
+        this.round = { lvl, end, at, letters: shuffle(letters), examples,
+          pool: letters.flatMap(l => counts[l].filter(x => x !== examples[l])),
+          bins: Object.fromEntries(letters.map(l => [l, []])) };
+      },
+      make(lvl) {
+        // the level can change halfway a round: then start with new balls
+        if (this.round.lvl !== lvl) this.start(lvl);
+        const r = this.round, x = pick(r.pool), f = r.at(x);
+        const same = r.end ? 'eindigt' : 'begint';
+        const ex = r.letters.map(l => r.examples[l].w);
+        return {
+          q: `Welk woord ${same} hetzelfde?`,
+          listen: [x.w, PAUSE, ...ex],
+          spoken: [x.w, PAUSE, `Welk woord ${same} hetzelfde?`, ex.slice(0, -1).join(', ') + ', of ' + ex[ex.length - 1] + '?'],
+          answer: f, choices: r.letters, kind: 'bin',
+          labels: Object.fromEntries(r.letters.map(l => [l,
+            `<span class="binl">${l}</span><span class="binx">${r.examples[l].e}</span><span class="bine">${r.bins[l].slice(-5).join('')}</span>`])),
+          render(stage) {
+            stage.innerHTML = '';
+            const pic = $(`<button class="big-emoji" style="background:none" aria-label="${x.w}">${x.e}</button>`);
+            pic.onclick = () => say(x.w);
+            stage.append(pic);
+            stage.append($(`<div class="hint">Zeg het woord. In welke Pokébal past het: ${same} het net zo?</div>`));
+          },
+          reveal(stage) {
+            r.bins[f].push(x.e);
+            const w = $(`<div class="big-word">${x.g.map((g, i) => `<span class="g${(r.end ? i === x.g.length - 1 : i === 0) ? ' first' : ''}">${g}</span>`).join('')}</div>`);
+            stage.querySelector('.hint').replaceWith(w); zoemShow(w);
+          },
+          after: [x.w, r.examples[f].w], item: `${x.w} (sorteren ${r.end ? 'eind' : 'begin'})`
+        };
+      }
+    },
+    // Read a command and choose its illustration. The chosen scene opens in full.
+    doe: {
+      title: 'Lees en doe', sub: 'Wat doet de vos?', art: 'ik ren', peek: 37, maxLvl: 4,
+      levelText: ['ik + actie', 'ik pak', 'aa', 'ee'],
+      make(lvl) {
+        const pool = actionsFor(lvl);
+        const [line, pose] = chooseReading(pool, lvl, a => actionLevel(a[0]));
+        const others = shuffle(pool.filter(a => a[0] !== line)).sort((a,b) =>
+          Number(b[0].startsWith('ik pak')) - Number(a[0].startsWith('ik pak')));
+        const options = shuffle([[line, pose], ...others.slice(0, 2)]);
+        return {
+          q: 'Wat doet de vos?', spoken: ['Lees de zin. Wat doet de vos?'],
+          answer: line, choices: options.map(a => a[0]), kind: 'action',
+          labels: Object.fromEntries(options.map(([w, p]) => [w, illustration(p)])),
+          render(stage) {
+            stage.innerHTML = `<button class="line" data-help>${line.split(' ').map(w => `<span class="g">${w}</span>`).join(' ')}</button>`;
+            stage.firstElementChild.onclick = () => { zoemShow(stage.firstElementChild); say(line); };
+          },
+          reveal(stage) { stage.insertAdjacentHTML('beforeend', illustration(pose)); },
+          after: [line], item: `doe ${line}`
+        };
+      }
+    },
+    // The full target is part of the task. Asking for the individual sounds is optional help.
+    speur: {
+      title: 'Woorddetective', get sub() { return enabled('speech') ? 'Luister en vind het woord' : 'Zoek hetzelfde woord'; }, art: '🔎', peek: 58,
+      ...readingLevels(6),
+      make(lvl) {
+        const pool = casesFor(lvl), focus = pool.filter(g => !casesFor(lvl - 1).includes(g));
+        const group = pick(focus.length && Math.random() < .68 ? focus : pool);
+        const w = pick(group), g = splitWord(w);
+        return {
+          q: enabled('speech') ? 'Welk woord hoor je?' : 'Zoek hetzelfde woord.', spoken: [w], listen: [w], answer: w, choices: shuffle(group), kind: 'word',
+          render(stage) { listenPanel(stage, w, g); },
+          reveal(stage) { stage.innerHTML = `<div class="big-word">${wordHTML({g})}</div>`; },
+          after: [w], item: `speur ${w}`
+        };
+      }
+    },
+    // Give each sound its own physical tile. Only a complete word earns a ball.
+    bouw: {
+      title: 'Maak het woord', get sub() { return enabled('speech') ? 'Luister en leg de klanken' : 'Leg de klanken'; }, art: 'v · i · s', peek: 133,
+      ...readingLevels(8),
+      make(lvl) {
+        const x = chooseReading(WORDS.filter(o => stepOf(o) <= lvl && fits(o.g, lvl) && o.g.length >= 2), lvl, stepOf);
+        return {
+          q: 'Maak het woord.', spoken: [x.w], listen: [x.w], answer: x.w, choices: [], item: `bouw ${x.w}`,
+          render(stage, choose) {
+            listenPanel(stage, x.w, x.g, x.e);
+            const slots = $('<div class="slots"></div>'), rack = $('<div class="rack"></div>');
+            x.g.forEach(() => slots.append($('<span></span>')));
+            let pos = 0;
+            const tiles = shuffle(x.g);
+            if (tiles.join('') === x.w) tiles.push(tiles.shift());
+            for (const g of tiles) {
+              const tile = $(`<button class="lettertile">${g}</button>`);
+              tile.onclick = () => {
+                if (pos >= x.g.length || tile.disabled) return;
+                if (g !== x.g[pos]) {
+                  tile.classList.add('try');
+                  setTimeout(() => tile.classList.remove('try'), 480);
+                  choose(tile, g);
+                  return;
+                }
+                tile.disabled = true;
+                slots.children[pos++].textContent = g;
+                cue('tile');
+                if (pos === x.g.length) choose(tile, x.w);
+                else if (guided()) say('klank:' + g);
+              };
+              rack.append(tile);
+            }
+            stage.append(slots, rack);
+          },
+          after: [x.w]
+        };
+      }
+    },
+    lees: {
+      title: 'Woordjes lezen', sub: 'Lees het woord, kies het plaatje', art: 'vis', peek: 54,
+      ...readingLevels(10),
+      make(lvl) {
+        let pool = WORDS.filter(x => stepOf(x) <= lvl && fits(x.g, lvl));
+        const focusWords = pool.filter(x => S.focus && x.w.includes(S.focus));
+        if (focusWords.length && Math.random() < .4) pool = focusWords;
+        const x = chooseReading(pool, lvl, stepOf);
+        // About one in three is the other way round: a picture and three written words that look alike
+        // (fiets, feest, fles), so the first letter is not enough and he has to read to the end.
+        const alternatives = WORDS.filter(o => o.w !== x.w && o.e !== x.e && stepOf(o) <= lvl &&
+          fits(o.g, lvl) && Math.abs(stepOf(o) - stepOf(x)) <= 2 && Math.abs(o.w.length - x.w.length) <= 2);
+        if (Math.random() < .35 && alternatives.length >= 2) {
+          const letters = w => new Set(w.split(''));
+          const alike = o => (o.w[0] === x.w[0] ? 3 : 0) + (o.w.slice(-1) === x.w.slice(-1) ? 2 : 0) + (o.w.length === x.w.length ? 1 : 0)
+            + [...letters(o.w)].filter(l => letters(x.w).has(l)).length * .5 + Math.random();
+          const others = alternatives
+            .map(o => [alike(o), o]).sort((p, q) => q[0] - p[0]).slice(0, 2).map(p => p[1]);
+          const choices = shuffle([x, ...others]).map(c => c.w);
+          return {
+            q: 'Welk woord hoort bij het plaatje?', spoken: ['Kijk naar het plaatje. Welk woord hoort erbij?'],
+            answer: x.w, choices, kind: 'word', labels: Object.fromEntries(choices.map(c => [c, c])),
+            render(stage) {
+              stage.innerHTML = '';
+              const pic = $(`<button class="big-emoji" style="background:none" aria-label="${x.w}">${x.e}</button>`);
+              pic.onclick = () => say(x.w);
+              stage.append(pic);
+              stage.append($(`<div class="hint">Lees alle drie de woorden.</div>`));
+            },
+            reveal(stage) {
+              const w = $(`<div class="big-word">${wordHTML(x)}</div>`);
+              stage.querySelector('.modelword')?.remove();
+              stage.querySelector('.hint').replaceWith(w); zoemShow(w);
+            },
+            after: [x.w], item: `kies ${x.w}`
+          };
+        }
+        // pictures that start with the same letter (then: same end letter), so the first letter alone is not enough
+        const rest = WORDS.filter(o => o.w !== x.w && o.e !== x.e && !UNCLEAR.includes(o.w));
+        const sameStart = shuffle(rest.filter(o => o.w[0] === x.w[0]));
+        const sameEnd = shuffle(rest.filter(o => o.w[0] !== x.w[0] && o.w.slice(-1) === x.w.slice(-1)));
+        const others = [...sameStart, ...sameEnd, ...shuffle(rest)].filter((o, i, all) => all.indexOf(o) === i).slice(0, 2);
+        const choices = shuffle([x, ...others]);
+        return {
+          q: 'Welk plaatje hoort bij dit woord?', spoken: ['Lees het woord. Welk plaatje hoort erbij?'],
+          answer: x.w, choices: choices.map(c => c.w), labels: Object.fromEntries(choices.map(c => [c.w, c.e])), kind: 'pic',
+          render(stage) {
+            stage.innerHTML = '';
+            const w = $(`<button class="big-word" aria-label="woord">${wordHTML(x)}</button>`);
+            w.onclick = () => blend(w, x);
+            stage.append(w);
+            stage.append($(`<div class="hint">Lukt het niet? Tik op het woord en zoem mee.</div>`));
+          },
+          // In guided practice, model the word after a wrong pick.
+          onWrong(stage) { blend(stage.querySelector('.big-word'), x); },
+          reveal(stage) { zoemShow(stage.querySelector('.big-word')); },
+          after: [x.w], item: `lees ${x.w}`
+        };
+      }
+    },
+    zoek: {
+      title: 'Zoek het woord', sub: 'Lees het woord, tik het aan in het plaatje', art: 'zon', peek: 152,
+      maxLvl: sceneSteps.length, levelText: sceneSteps,
+      make(lvl) {
+        const [sc, w] = chooseReading(scenePairs, lvl, pair => sceneStep(pair[1]));
+        const parts = sceneG(w), phrase = w.includes(' ');
+        const id = pick(S.caught.length ? S.caught : [25]);
+        const light = stage => { const el = stage.querySelector('.big-word'); if (el) zoemShow(el); };
+        return {
+          q: 'Lees het woord. Waar is het?', spoken: [phrase ? 'Lees wat er staat. Tik het aan in het plaatje.' : 'Lees het woord. Tik het aan in het plaatje.'],
+          answer: w, choices: [],
+          render(stage, choose) {
+            stage.innerHTML = '';
+            const word = $(`<button class="big-word find${phrase ? ' phrase' : ''}" aria-label="woord">${parts.map(g => `<span class="g">${g}</span>`).join(phrase ? ' ' : '')}</button>`);
+            // tapping the word is the help: the sounds light up and the word is read aloud
+            word.onclick = () => {
+              if (phrase) { zoemShow(word); say(w); }
+              else blend(word, { w, g: parts, lvl: sceneStep(w) >= 8 ? 3 : 1 });
+            };
+            const pic = $(`<div class="scene ${sc.look}"></div>`);
+            for (const [aw, cls] of sc.areas) {
+              const a = $(`<button class="sc area ${cls}" aria-label="${cls}"></button>`);
+              if (aw) a.onclick = () => choose(a, aw);
+              pic.append(a);
+            }
+            for (const [tw, e, x, y, size] of sc.things) {
+              const t = $(`<button class="sc thing" style="left:${x}%;top:${y}%;--s:${size}">${e}</button>`);
+              t.onclick = () => choose(t, tw);
+              pic.append(t);
+            }
+            const mon = $(`<button class="sc mon-in" style="left:${sc.mon[0]}%;top:${sc.mon[1]}%" aria-label="${nameOf(id)}"><img src="${IMG}${id}.png" alt=""></button>`);
+            mon.onclick = () => say(nameOf(id));
+            pic.append(mon);
+            stage.append(word, pic);
+          },
+          // after a wrong tap: light up the sounds, so he reads it again
+          onWrong(stage) { light(stage); },
+          // the Pokémon walks to the right spot and the word is written there
+          reveal(stage, btn) {
+            light(stage);
+            const pic = stage.querySelector('.scene'), mon = pic.querySelector('.mon-in');
+            const area = btn.classList.contains('area');
+            const x = area ? 50 : parseFloat(btn.style.left), y = area ? (btn.offsetTop + btn.offsetHeight / 2) / pic.offsetHeight * 100 : parseFloat(btn.style.top);
+            mon.style.left = Math.max(2, Math.min(80, x - 14)) + '%'; mon.style.top = Math.max(2, Math.min(66, y - 6)) + '%';
+            pic.append($(`<span class="tagw" style="left:${Math.max(4, Math.min(72, x + 2))}%;top:${Math.max(2, Math.min(84, y + (area ? 0 : 14)))}%">${w}</span>`));
+          },
+          after: [w], item: `zoek ${w}`
+        };
+      }
+    }
+  };
+
+  // ---------- daily mission ----------
+  const RECENT = {};
+  const MISSION = 2; // different games with a catch today for the bonus
+  const WEEKDAYS = 3; // days with a catch in one week (Monday to Sunday) for the week bonus
+  const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return today(d); };
+  const week = () => { if (!S.week || S.week.id !== monday()) S.week = { id: monday(), days: [], bonus: false }; return S.week; };
+  const weekHTML = () => {
+    const w = week(), n = Math.min(WEEKDAYS, w.days.length);
+    return w.bonus ? `<b>Weekmissie klaar!</b> Je speelde op ${w.days.length} dagen.`
+      : `<b>Weekmissie:</b> speel op ${WEEKDAYS} dagen <span class="mdots">${Array.from({ length: WEEKDAYS }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span> ${n}/${WEEKDAYS}`;
+  };
+  const daily = () => { if (!S.daily || S.daily.date !== today()) S.daily = { date: today(), done: {}, bonus: false }; return S.daily; };
+  const today_ = key => daily().done[key];
+  const missionHTML = () => {
+    const d = daily();
+    const n = Math.min(MISSION, Object.keys(GAMES).filter(k => d.done[k]).length);
+    return d.bonus ? `<b>Dagmissie klaar!</b> Morgen weer een nieuwe.`
+      : `<b>Dagmissie:</b> vang een Pokémon in ${MISSION} verschillende spellen <span class="mdots">${Array.from({ length: MISSION }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span> ${n}/${MISSION}`;
+  };
+
+  // ---------- screens ----------
+  // A small original picture book. The same poses appear in the action game.
+  function illustration(pose) {
+    const water = ['vis', 'mis', 'nat'].includes(pose), running = pose === 'ren';
+    const picnic = { pakvis: '🐟', sap: '🧃', kaas: '🧀', eet: '😋' }[pose];
+    const chick = { tik: '🥚', pik: '🐣', los: '🐥' }[pose];
+    const icon = (x, y, size, emoji) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${emoji}</text>`;
+    const transform = { val: 'translate(143 127) rotate(78)', nat: 'translate(147 182)', mis: 'translate(126 109) rotate(28)' }[pose] || 'translate(131 102)';
+    return `<svg class="picture" viewBox="0 0 320 210" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#b9e8ff" d="M0 0h320v210H0z"/><circle fill="#ffda59" cx="265" cy="38" r="23"/>
+      <path fill="white" d="M18 45a13 13 0 0 1 13-16 20 20 0 0 1 38 3 12 12 0 0 1 15 13Z"/>
+      <path fill="#76c4aa" d="M0 118Q70 32 180 128Q260 58 320 101V210H0"/>
+      <path fill="#b3dc71" d="M0 128Q106 100 320 140V210H0"/>
+      ${water ? '<path fill="#419ed1" d="M0 132h320v78H0Z"/><path fill="#b47c51" d="M0 150h171v14H0zm28 14h12v46H28zm111 0h11v46h-11Z"/>' : '<ellipse cx="145" cy="167" rx="88" ry="12" fill="#87bd59"/>'}
+      ${chick ? icon(160, 160, 111, chick) : `<g transform="${transform}" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#e97334" d="M-19 41Q-85 67-73-14Q-59 8-24 13Z"/>
+        <path fill="#fff5da" d="M-73-14Q-77 12-70 25L-64 14L-55 20L-53 4Q-65-1-73-14Z"/>
+        <ellipse cy="21" rx="27" ry="34" fill="#ee7836"/><ellipse cy="27" rx="16" ry="23" fill="#ffefd3"/>
+        <path d="${running ? 'M-14 40L-39 49M14 39L38 53M-20 13L-44 6M22 20L46 4' : 'M-18 46L-28 49M18 46L29 49M-19 14L-15 28M19 14L33 23'}" stroke="#833f27" stroke-width="13" fill="none"/>
+        <path fill="#ff8b3e" d="M-41-6L-36-61L-12-40Q0-45 14-40L38-61L42-6Q1 29-41-6Z"/>
+        <path fill="#9d4929" d="M-34-28L-32-49L-20-36ZM23-35L34-49L35-28Z"/>
+        <path fill="#fff7df" d="M-41-6Q-25-20 4-2Q26-20 42-6Q1 30-41-6Z"/>
+        <g fill="#382737"><circle cx="-13" cy="-19" r="4"/><circle cx="23" cy="-19" r="4"/><ellipse cx="5" cy="-6" rx="7" ry="5"/></g>
+      </g>`}
+      ${running ? '<path d="M9 85h38M23 104h28M11 123h30" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>' : ''}
+      ${['ren','val','zit'].includes(pose) ? icon(pose === 'val' ? 209 : 253, 162, 46, '⚽') : ''}
+      ${picnic ? icon(202, 141, 65, picnic) : ''}
+      ${water && pose !== 'nat' ? `<path d="M158 130L233 45" stroke="#824224" stroke-width="6"/><path d="M233 45V${pose === 'vis' ? 165 : 79}q-10 14-13 0" fill="none" stroke="#1b3652" stroke-width="2"/>` : ''}
+      ${water ? icon(pose === 'vis' ? 232 : 277, 187, 38, '🐟') : ''}
+      ${pose === 'nat' ? '<path d="M0 184Q55 168 104 182T206 182T320 182V210H0Z" fill="#6ccff5"/>' + icon(82, 119, 43, '💦') + icon(218, 118, 47, '💦') : ''}
+    </svg>`;
+  }
+
+  // Read at his own pace. Listening, rereading and turning pages never change his level.
+  function shelf(saved = false) {
+    stopAll(); stopCues();
+    const el = $(`<section class="screen library">
+      <div class="bar"><button class="round" aria-label="terug">🏠</button>
+        <h2>${saved ? 'Mijn boekjes' : 'Mini-avonturen'}</h2></div>
+      <div class="covers"></div>
+      <div class="row"><button class="go alt">${saved ? '📚 Mini-avonturen' : '⭐ Mijn boekjes'}</button></div>
+    </section>`);
+    el.querySelector('.round').onclick = () => show(home());
+    el.querySelector('.go').onclick = () => shelf(!saved);
+    const covers = el.querySelector('.covers');
+    const books = BOOKS.filter(b => saved ? S.books.includes(b.id) : bookLevel(b) <= S.lvl.lees);
+    if (!books.length) covers.append($('<p class="report">Lees een avontuur. Dan komt je boekje hier!</p>'));
+    for (const book of books) {
+      const cover = $(`<button class="cover">${illustration(book.pages[0][1])}
+        <span>${book.title} ${S.books.includes(book.id) ? '⭐' : ''}</span></button>`);
+      cover.onclick = () => readPage(book, 0, saved);
+      covers.append(cover);
+    }
+    show(el);
+  }
+  function readPage(book, i, saved) {
+    stopAll(); stopCues();
+    const [line, pose] = book.pages[i], last = i === book.pages.length - 1;
+    const el = $(`<section class="screen library">
+      <div class="bar"><button class="round" aria-label="terug naar de boekjes">📚</button>
+      <span class="pagecount">${book.cover} ${i + 1} / ${book.pages.length}</span>
+      <button class="round listen" aria-label="lees voor">🔊</button></div>
+      <div class="pagecard">
+        <p class="line">${line}</p>
+        <button class="reveal">👀 Kijk!</button>
+      </div>
+      <div class="row"><button class="go alt prev">← Terug</button>
+      <button class="go next" hidden>${last ? '⭐ Uit!' : 'Verder →'}</button></div>
+    </section>`);
+    el.querySelector('.round').onclick = () => shelf(saved);
+    el.querySelector('.listen').hidden = !enabled('speech');
+    el.querySelector('.listen').onclick = () => say(line);
+    const prev = el.querySelector('.prev'), next = el.querySelector('.next');
+    prev.hidden = !i;
+    prev.onclick = () => { readPage(book, i - 1, saved); cue('page'); };
+    const reveal = el.querySelector('.reveal');
+    reveal.onclick = () => {
+      reveal.outerHTML = illustration(pose);
+      cue(pose);
+      next.hidden = false;
+      if (last && !S.books.includes(book.id)) { S.books.push(book.id); save(); }
+    };
+    next.onclick = () => {
+      if (last) shelf(true);
+      else readPage(book, i + 1, saved);
+      cue('page');
+    };
+    show(el);
+    if (guided()) say(line);
+  }
+
+  let section = 'lees';
+  function home() {
+    stopAll(); stopCues();
+    const el = $(`<section class="screen">
+      <header class="hello">
+        <img src="${IMG}25.png" alt="">
+        <h1>Hoi <span>Thiago</span>!<small style="display:block;font-size:18px;margin-top:4px">Pokéwereld 2</small></h1>
+        <span class="spacer"></span>
+        <button class="chip" id="dexbtn">${ballHTML()} ${S.caught.length} / ${POKE.length}</button>
+        <button class="chip" id="mute" aria-label="geluid">${S.mute ? '🔇' : '🔊'}</button>
+      </header>
+      <div class="row" style="justify-content:flex-start">
+        <div class="mission">${missionHTML()}</div>
+        <div class="mission">${weekHTML()}</div>
+        ${S.bonusQ > 0 ? '<button class="go" id="bonus" style="font-size:22px;padding:8px 22px">🎁 Bonus!</button>' : ''}
+      </div>
+      <div class="subjects">
+        <button data-subject="lees">📖 Lezen</button>
+        <button data-subject="reken">🧮 Rekenen</button>
+      </div>
+      <div class="booklinks">
+        <button><span><b>Mini-avonturen</b><small>Lees wat er gebeurt →</small></span>${illustration('vis')}</button>
+        <button><span><b>Mijn boekjes</b><small>${S.books.length ? S.books.length + ' van ' + BOOKS.length + ' verzameld' : 'Hier bewaar je je verhalen'}</small></span><span class="stack">📚</span></button>
+      </div>
+      <div class="tiles"></div>
+      <div class="row" style="justify-content:flex-start">
+        <a class="chip" id="schaak" href="../schaak/?from=thiago_2" style="text-decoration:none;color:inherit;font-size:18px" hidden>♟️ Schaken</a>
+        <button class="chip" id="ouders" style="font-size:16px">📈 Voortgang voor ouders</button>
+      </div>
+      <p class="parent">Voor papa en mama: elk goed antwoord geeft een Pokébal. Bij 8 ballen vangt Thiago een nieuwe Pokémon. Het niveau gaat vanzelf omhoog of omlaag en is in te stellen bij Voortgang voor ouders. Een vraag die fout ging komt even later en de volgende keer nog eens terug. Dagmissie: in twee verschillende spellen een Pokémon vangen geeft een bonus-Pokémon. Weekmissie: op drie dagen in een week spelen geeft er nog een.</p>
+    </section>`);
+    const tiles = el.querySelector('.tiles'), links = el.querySelector('.booklinks');
+    const tabs = el.querySelectorAll('.subjects button');
+    function switchTo(subject) {
+      section = subject;
+      tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.subject === section));
+      links.hidden = section !== 'lees';
+      tiles.innerHTML = '';
+      const keys = section === 'lees' ? READING : Object.keys(GAMES).filter(k => !READING.includes(k));
+      for (const key of keys) {
+        const g = GAMES[key];
+        const t = $(`<button class="tile" data-game="${key}">
+          <span class="lvl">${today_(key) ? '<b class="done">✓</b>' : ''}${dotsHTML(S.lvl[key], g.maxLvl)}</span>
+          <span class="art">${key === 'klank' && S.focus ? S.focus + '…' : g.art}</span>
+          <h2>${g.title}</h2><p>${key === 'klank' && S.focus ? `Letter van de week · ${S.focus}` : g.sub}</p>
+          <img class="peek" src="${IMG}${g.peek}.png" alt="">
+        </button>`);
+        t.onclick = () => show(game(key));
+        tiles.append(t);
+      }
+    }
+    tabs.forEach(b => b.onclick = () => switchTo(b.dataset.subject));
+    links.children[0].onclick = () => shelf();
+    links.children[1].onclick = () => shelf(true);
+    switchTo(section);
+
+    el.querySelector('#dexbtn').onclick = dex;
+    if (el.querySelector('#bonus')) el.querySelector('#bonus').onclick = () => show(catchScreen('bonus'));
+    // the chess page lives next to this one on the GitHub site only
+    try { if (window.self === window.top && location.protocol.startsWith('http')) el.querySelector('#schaak').hidden = false; } catch (e) {}
+    el.querySelector('#ouders').onclick = () => show(pinScreen());
+    el.querySelector('#mute').onclick = () => {
+      S.mute = !S.mute; save(); show(home());
+    };
+    return el;
+  }
+
+  // Level changes look at the last six questions of a game, also across rounds in one sitting.
+  // -1 = with help, 0 = right at once, 1 = one wrong pick first, 2 = really did not know it.
+  const HIST = {}, QN = {}, DUE = {};
+  // Questions he got wrong come back: once a few questions later, and once more the next time he plays.
+  const retryList = key => { S.retry = S.retry || {}; return S.retry[key] || (S.retry[key] = []); };
+  const dueRetry = key => {
+    const cutoff = today(new Date(Date.now() - 21 * 864e5));
+    const list = retryList(key).filter(r => r.d >= cutoff);
+    S.retry[key] = list;
+    const due = DUE[key] || (DUE[key] = {});
+    // from an earlier sitting: every other question. From this sitting: three questions after the miss.
+    return list.find(r => (!READING.includes(key) || r.lvl <= S.lvl[key]) &&
+      (due[r.item] === undefined ? QN[key] % 2 === 0 : due[r.item] <= QN[key]));
+  };
+  const noteMiss = (key, item, lvl) => {
+    const list = retryList(key);
+    let r = list.find(x => x.item === item);
+    if (!r) { r = { item, lvl }; list.push(r); if (list.length > 6) list.shift(); }
+    r.left = 2; r.d = today();
+    (DUE[key] || (DUE[key] = {}))[item] = QN[key] + 3;
+  };
+  const dropRetry = (key, item) => { S.retry[key] = retryList(key).filter(r => r.item !== item); };
+
+  // Small pools (four initial actions) should cycle before any immediate repeat.
+  function freshQuestion(g, lvl, recent) {
+    let best, age = Infinity;
+    for (let i = 0; i < 40; i++) {
+      const candidate = g.make(lvl), index = recent.lastIndexOf(candidate.item);
+      if (index < 0) return candidate;
+      if (index < age) { best = candidate; age = index; }
+    }
+    return best;
+  }
+
+  // Help interrupts independent practice without counting against the learner.
+  function nextLevel(hist, lvl, max, misses, helped, twoChoices) {
+    hist.push(misses === 0 ? (helped ? -1 : 0) : misses >= 2 || twoChoices ? 2 : 1);
+    if (hist.length > 6) hist.shift();
+    let next = lvl;
+    if (lvl < max && hist.length >= 4 && hist.slice(-4).every(h => h === 0)) next++;
+    else if (lvl > 1 && (hist.filter(h => h === 2).length >= 2 || hist.filter(h => h > 0).length >= 4)) next--;
+    if (next !== lvl) hist.length = 0;
+    return next;
+  }
+
+  function game(key) {
+    stopAll(); stopCues();
+    const g = GAMES[key];
+    let stars = 0, helped = false, misses = 0, retry = null, curLvl = S.lvl[key];
+    const hist = HIST[key] || (HIST[key] = []);
+    const reading = READING.includes(key);
+    const guidedRound = reading ? guided() : enabled('speech') && S.audio.math;
+    const el = $(`<section class="screen">
+      <div class="bar">
+        <button class="round" id="back" aria-label="terug">🏠</button>
+        <div class="stars">${Array.from({ length: BALLS }, () => ballHTML()).join('')}</div>
+        <span class="lvlbtn" id="lvl"></span>
+      </div>
+      <h2 class="question"><span id="q"></span><button class="round say" id="again" aria-label="nog eens horen">🔊</button></h2>
+      <div class="stage" id="stage"></div>
+      <div class="answers" id="answers"></div>
+    </section>`);
+    const stage = el.querySelector('#stage'), answers = el.querySelector('#answers');
+    const lvlBtn = el.querySelector('#lvl');
+    const paintLvl = () => { lvlBtn.innerHTML = `${dotsHTML(S.lvl[key], g.maxLvl)} ${g.levelText[S.lvl[key] - 1]}`; };
+    el.querySelector('#back').onclick = () => show(home());
+    let cur;
+    // A replay of the instruction or dictated word is free. A model of the answer is help.
+    stage.addEventListener('click', e => {
+      if (stage.classList.contains('locked')) return;
+      if (e.target.closest('[data-help]') ||
+          (['lees', 'zoek'].includes(key) && e.target.closest('.big-word, .big-emoji'))) helped = true;
+    }, true);
+    const again = el.querySelector('#again');
+    const bee = $('<button class="round say" aria-label="zoem mee">🐝</button>');
+    again.after(bee);
+    // Keep instructions separate from the word or sentence the child is trying to read.
+    const readTarget = () => ['lees', 'zoek', 'doe'].includes(key);
+    again.onclick = () => {
+      if (!cur || stage.classList.contains('locked')) return;
+      if (readTarget()) { helped = true; say(cur.answer); }
+      else say(...cur.spoken);
+    };
+    function targetText() {
+      let word = stage.querySelector('.big-word, .line');
+      if (!word && key === 'lees') {
+        // Picture to word: show the model only when requested or after two attempts.
+        const x = WORDS.find(o => o.w === cur.answer);
+        word = $(`<div class="big-word modelword">${wordHTML(x)}</div>`);
+        stage.append(word);
+      }
+      if (word) word.hidden = false;
+      return word;
+    }
+    bee.onclick = () => {
+      if (!cur || stage.classList.contains('locked')) return;
+      helped = true;
+      const word = targetText();
+      if (key === 'lees') blend(word, WORDS.find(o => o.w === cur.answer));
+      else word.click();
+    };
+    function visualHint() {
+      // No spoken answer on a miss. Let the child decide whether to listen next.
+      if (readTarget() || key === 'bouw' || key === 'speur') {
+        const word = targetText();
+        if (word) zoemShow(word);
+      }
+      if (enabled('speech')) {
+        const listen = stage.querySelector('.replay') || again;
+        listen.classList.add('offer-help');
+      }
+    }
+
+    function next() {
+      if (!el.isConnected) return;
+      helped = false; misses = 0; retry = null; cur = null; curLvl = S.lvl[key];
+      QN[key] = (QN[key] || 0) + 1;
+      const recent = RECENT[key] || (RECENT[key] = []);
+      // first a question he missed before, when one is due
+      const r = g.noRetry ? null : dueRetry(key);
+      if (r) {
+        const lvl = Math.min(r.lvl, g.maxLvl);
+        for (let i = 0; i < 800 && !cur; i++) { const c = g.make(lvl); if (c.item === r.item) cur = c; }
+        if (cur) { retry = r; curLvl = lvl; } else dropRetry(key, r.item);
+      }
+      // otherwise a new one; a question only comes back after about 8 others
+      if (!cur) cur = freshQuestion(g, S.lvl[key], recent);
+      recent.push(cur.item); if (recent.length > 8) recent.shift();
+      el.querySelector('#q').innerHTML = cur.q;
+      stage.classList.remove('locked');
+      stage.innerHTML = '';
+      cur.render(stage, choose);
+      again.hidden = !enabled('speech') || ['bouw','speur'].includes(key);
+      again.setAttribute('aria-label', readTarget() ? 'lees voor' : 'nog eens horen');
+      again.classList.remove('offer-help');
+      bee.hidden = !readTarget() || cur.answer.includes(' ');
+      if (key === 'speur' && !enabled('speech')) helped = true;
+      if (!enabled('speech') && stage.querySelector('.big-emoji')) {
+        stage.querySelector('.big-emoji').disabled = true;
+      }
+      answers.innerHTML = '';
+      for (const c of cur.choices) {
+        const label = cur.labels ? cur.labels[c] : c;
+        const b = $(`<button class="ans ${cur.kind || ''}">${label}</button>`);
+        if (cur.kind === 'action') b.setAttribute('aria-label', c);
+        b.onclick = () => choose(b, c);
+        answers.append(b);
+      }
+      const token = playToken, task = cur, prompt = autoPrompt(key, task);
+      if (prompt.length) setTimeout(() => {
+        if (el.isConnected && task === cur && token === playToken && !stage.classList.contains('locked')) say(...prompt);
+      }, 200);
+    }
+    function choose(btn, c) {
+      if (!el.isConnected || stage.classList.contains('locked')) return;
+      stopAll();
+      if (c === cur.answer) {
+        el.querySelector('.offer-help')?.classList.remove('offer-help');
+        btn.classList.add('right');
+        stage.classList.add('locked');
+        answers.querySelectorAll('button').forEach(b => b.disabled = true);
+        if (cur.reveal) cur.reveal(stage, btn);
+        logAnswer(key, true, misses === 0 && !helped, cur.item, c, helped);
+        if (retry && !helped && misses === 0) {
+          // known now: once more next time, then it is done
+          if (--retry.left <= 0) dropRetry(key, retry.item); else DUE[key][retry.item] = Infinity;
+        }
+        if (curLvl === S.lvl[key]) {
+          S.lvl[key] = nextLevel(hist, curLvl, g.maxLvl, misses, helped, cur.choices.length === 2);
+          if (curLvl !== S.lvl[key]) paintLvl();
+        }
+        save();
+        stars++;
+        el.querySelectorAll('.stars .ball')[stars - 1].classList.add('on');
+        const shown = Date.now();
+        cue('right');
+        const feedback = guidedRound ? say(pick(PRAISE), PAUSE, ...cur.after) : Promise.resolve();
+        feedback.then(() => setTimeout(() => {
+          if (!el.isConnected) return;
+          stars >= BALLS ? show(catchScreen(key)) : next();
+        }, Math.max(600, 2200 - (Date.now() - shown))));
+      } else {
+        btn.classList.add('wrong');
+        logAnswer(key, false, false, cur.item, cur.labels && !String(cur.labels[c]).includes('<') ? cur.labels[c] : c);
+        if (misses === 0 && !g.noRetry) noteMiss(key, cur.item, curLvl);
+        misses++;
+        if (guidedRound) say('Bijna! Probeer het nog eens.', ...(cur.wrongSay || []));
+        else if (reading && misses >= 2) visualHint();
+        const task = cur, token = playToken;
+        if (cur.onWrong && (guidedRound || !reading)) setTimeout(() => {
+          if (el.isConnected && task === cur && token === playToken && !stage.classList.contains('locked')) task.onWrong(stage);
+        }, 900);
+      }
+    }
+    paintLvl();
+    if (g.start) g.start(S.lvl[key]);
+    setTimeout(next, 0);
+    return el;
+  }
+
+  function catchScreen(key) {
+    // Choose from the current collection and spend a bonus in the same save as its catch.
+    try { if (syncCollection() === null) return home(); } catch (e) {}
+    if (key === 'bonus') {
+      if (!(S.bonusQ > 0)) return home();
+      S.bonusQ--;
+    }
+    const left = POKE.filter(p => !S.caught.includes(p[0]));
+    const [id, name] = left.length ? pick(left) : pick(POKE);
+    const isNew = !S.caught.includes(id);
+    if (isNew) { S.caught.push(id); }
+    let missionDone = false, weekDone = false;
+    if (key !== 'bonus') {
+      const d = daily();
+      d.done[key] = true;
+      missionDone = !d.bonus && Object.keys(GAMES).filter(k => d.done[k]).length >= MISSION;
+      if (missionDone) d.bonus = true;
+      const w = week();
+      if (!w.days.includes(today())) w.days.push(today());
+      weekDone = !w.bonus && w.days.length >= WEEKDAYS;
+      if (weekDone) w.bonus = true;
+      // earned bonus catches wait here until he opens them, also when he first goes back to the start screen
+      S.bonusQ = (S.bonusQ || 0) + missionDone + weekDone;
+    }
+    save();
+    if (key !== 'bonus') logCatch(key);
+    const el = $(`<section class="screen catch">
+      <h2>Er zit iets in de Pokébal…</h2>
+      <span class="ball big wobble"></span>
+      <div class="row"></div>
+    </section>`);
+    stopAll(); stopCues();
+    if (guided()) say('Er zit iets in de Pokébal!');
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      cue('catch');
+      el.querySelector('.big').replaceWith($(`<img class="new" src="${IMG}${id}.png" alt="${name}">`));
+      el.querySelector('h2').textContent = isNew ? `Je hebt ${name} gevangen!` : `${name} kwam weer langs!`;
+      if (guided()) say(isNew ? `Hoera! Je hebt ${name} gevangen!` : `${name} kwam weer langs!`);
+      const row = el.querySelector('.row');
+      const dexb = $(`<button class="go alt">Mijn Pokédex</button>`); dexb.onclick = dex;
+      const homeb = $(`<button class="go alt">🏠 Ander spel</button>`); homeb.onclick = () => show(home());
+      if (S.bonusQ > 0) {
+        const bonus = $(`<button class="go">🎁 Bonus!</button>`); bonus.onclick = () => show(catchScreen('bonus'));
+        row.append(bonus);
+        if (weekDone && guided()) setTimeout(() => el.isConnected && say(`Weekmissie klaar! Je speelde op ${WEEKDAYS} dagen. Je krijgt een bonus Pokémon!`), 2600);
+        else if (missionDone && guided()) setTimeout(() => el.isConnected && say('Dagmissie klaar! Je krijgt een bonus Pokémon!'), 2600);
+      } else if (key !== 'bonus') {
+        const again = $(`<button class="go">Nog een keer</button>`); again.onclick = () => show(game(key));
+        row.append(again);
+      }
+      row.append(dexb, homeb);
+    }, 1900);
+    return el;
+  }
+
+  function dex() {
+    stopAll(); stopCues();
+    const el = $(`<section class="screen">
+      <div class="bar">
+        <button class="round" id="back" aria-label="terug">🏠</button>
+        <h2 class="question" style="flex:1;justify-content:flex-start">Mijn Pokédex: ${S.caught.length} van de ${POKE.length} <small>Pokéwereld 2</small></h2>
+      </div>
+      <div class="dex"></div>
+    </section>`);
+    el.querySelector('#back').onclick = () => show(home());
+    const grid = el.querySelector('.dex');
+    for (const [id, name] of POKE) {
+      const has = S.caught.includes(id);
+      const c = $(`<div class="${has ? '' : 'no'}"><button aria-label="${has ? name : 'nog niet gevangen'}"><img src="${IMG}${id}.png" alt="" loading="lazy"><span>${name}</span></button></div>`);
+      c.querySelector('button').onclick = () => say(has ? name : 'Die heb je nog niet gevangen.');
+      grid.append(c);
+    }
+    show(el);
+  }
+
+  function settingsPanel(onWiped) {
+    const panel = $(`<div class="report voice">
+      <div class="settings audio-settings">
+        <label>Luisterstand
+          <select id="mode">
+            <option value="zelf">Zelf lezen</option>
+            <option value="samen">Samen oefenen</option>
+            <option value="stil">Stil</option>
+          </select>
+        </label>
+        <label><input type="checkbox" data-channel="speech"> Stem</label>
+        <label><input type="checkbox" data-channel="effects"> Geluidseffecten</label>
+        <label><input type="checkbox" data-channel="music"> Muziek bij de vangst</label>
+        <label><input type="checkbox" data-channel="math"> Rekenen voorlezen</label>
+      </div>
+      <p class="parent" id="soundinfo" aria-live="polite"></p>
+      <div class="settings">
+        <label>Voorleesstem
+          <select id="voicesel"></select>
+        </label>
+        <button class="chip" id="voicetest">🔊 Test</button>
+        <label>Letter van de week
+          <select id="focussel"><option value="">geen</option>${'abcdefghijklmnoprstuvwz'.split('').map(l => `<option value="${l}">${l}</option>`).join('')}</select>
+        </label>
+      </div>
+      <p class="parent" id="voicediag"></p>
+      <div class="settings">${Object.entries(GAMES).map(([k, g]) => `<label>${g.title}<select data-lvl="${k}">${g.levelText.map((t, i) => `<option value="${i + 1}">${i + 1}: ${t}</option>`).join('')}</select></label>`).join('')}</div>
+      <div class="settings" id="wipe">
+        <button class="chip" id="wipetoday">Wis vandaag</button>
+        <button class="chip" id="wipeall">Wis alles</button>
+        <span class="parent" id="wipenote">Wist de geteste antwoorden, de Pokédex en de niveaus.</span>
+      </div>
+    </div>`);
+    const mode = panel.querySelector('#mode'), sel = panel.querySelector('#voicesel');
+    const testVoice = panel.querySelector('#voicetest');
+    mode.value = S.mute ? 'stil' : S.audio.mode;
+    const toggles = panel.querySelectorAll('[data-channel]');
+    function paintAudio() {
+      for (const box of toggles) {
+        const channel = box.dataset.channel;
+        box.checked = S.audio[channel];
+        box.disabled = S.mute || (channel === 'math' && !enabled('speech'));
+      }
+      sel.disabled = testVoice.disabled = !enabled('speech');
+      panel.querySelector('#soundinfo').textContent = S.mute
+        ? 'Alles is stil. Je keuzes blijven bewaard.'
+        : !enabled('speech') ? 'De stem staat uit. Gebruik de plaatjes en de voorbeelden.'
+        : guided() ? 'De stem begeleidt de leesspellen en leest elke bladzijde voor.'
+        : 'Hij leest zelf. Alleen bij luisterspellen hoort hij de woorden vanzelf. Tik op de luidspreker voor hulp.';
+    }
+    function saveAudio() { stopAll(); stopCues(); save(); paintAudio(); }
+    mode.onchange = () => {
+      S.mute = mode.value === 'stil';
+      if (!S.mute) S.audio.mode = mode.value;
+      saveAudio();
+    };
+    for (const box of toggles) box.onchange = () => {
+      S.audio[box.dataset.channel] = box.checked;
+      saveAudio();
+    };
+    paintAudio();
+    const fill = () => {
+      const list = dutchVoices();
+      sel.innerHTML = `<option value="">Automatisch: beste Nederlandse stem${voice ? ` (${voice.name})` : ''}</option>`
+        + list.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('')
+        + `<option value="builtin">Computerstem (als er geen andere is)</option>`;
+      sel.value = S.voiceName || '';
+      pickVoice();
+      const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+      panel.querySelector('#voicediag').textContent = `Gebruikt nu: ${S.voiceName === 'builtin' ? 'computerstem' : voice ? `${voice.name} (${voice.lang})` : 'geen Nederlandse stem gevonden'} · ${dutchVoices().length} Nederlandse stem(men) op dit apparaat` + (framed ? ' · let op: binnen de Claude-app negeert de iPad de stemkeuze, open de site in Safari.' : '');
+    };
+    sel.onchange = () => { S.voiceName = sel.value; save(); if (S.voiceName === 'builtin') loadClips(); pickVoice(); };
+    testVoice.onclick = () => say('Ik vis. Ik mis! Ik ben nat!');
+    fill(); setTimeout(fill, 800);
+    panel.querySelectorAll('[data-lvl]').forEach(ls => {
+      const key = ls.dataset.lvl;
+      ls.value = S.lvl[key];
+      ls.onchange = () => { S.lvl[key] = +ls.value; HIST[key] = []; save(); };
+    });
+    const fsel = panel.querySelector('#focussel');
+    fsel.value = S.focus || '';
+    fsel.onchange = () => { S.focus = fsel.value; save(); };
+
+    // wiping asks for a second tap on the same button
+    const note = panel.querySelector('#wipenote');
+    const arm = (btn, label, run) => {
+      btn.onclick = async () => {
+        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Zeker? Tik nog een keer'; btn.classList.add('danger'); return; }
+        btn.disabled = true; note.textContent = 'Bezig met wissen…';
+        try { await run(); note.textContent = 'Gewist.'; } catch (e) { note.textContent = 'Wissen lukte niet helemaal. Probeer het nog eens.'; }
+        btn.disabled = false; delete btn.dataset.armed; btn.textContent = label; btn.classList.remove('danger');
+        onWiped();
+      };
+    };
+    const deleteDays = async (onlyToday) => {
+      for (const k of Object.keys(S.log || {})) if (!onlyToday || k.startsWith(today())) delete S.log[k];
+      save();
+      if (!db) return;
+      const q = await db.collection('days').get();
+      for (const d of q.docs) {
+        if (onlyToday && !d.id.startsWith(today())) continue;
+        await db.collection('days').doc(d.id).delete();
+        delete dayCache[d.id];
+      }
+    };
+    arm(panel.querySelector('#wipetoday'), 'Wis vandaag', () => deleteDays(true));
+    arm(panel.querySelector('#wipeall'), 'Wis alles', async () => {
+      await deleteDays(false);
+      const keep = { voiceName: S.voiceName, focus: S.focus, mute: S.mute, audio: S.audio, log: {} };
+      for (const k of Object.keys(HIST)) HIST[k].length = 0;
+      S = Object.assign(fresh(), keep);
+      save(true);
+    });
+    return panel;
+  }
+
+  // A child lock, not real security: the code is readable in the page source.
+  const PIN = '2580';
+  function pinScreen() {
+    let typed = '';
+    const el = $(`<section class="screen">
+      <div class="bar">
+        <button class="round" id="back" aria-label="terug">🏠</button>
+        <h2 class="question" style="flex:1;justify-content:flex-start">Code voor ouders</h2>
+      </div>
+      <div class="pin">
+        <div class="pindots">${'<i></i>'.repeat(4)}</div>
+        <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div>
+      </div>
+    </section>`);
+    el.querySelector('#back').onclick = () => show(home());
+    const dots = [...el.querySelectorAll('.pindots i')];
+    const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < typed.length));
+    el.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 4) typed += k;
+      paint();
+      if (typed.length === 4) {
+        if (typed === PIN) setTimeout(() => show(parents()), 150);
+        else { el.querySelector('.pindots').classList.add('nope'); setTimeout(() => { typed = ''; paint(); el.querySelector('.pindots').classList.remove('nope'); }, 500); }
+      }
+    });
+    return el;
+  }
+
+  function parents() {
+    const el = $(`<section class="screen">
+      <div class="bar">
+        <button class="round" id="back" aria-label="terug">🏠</button>
+        <h2 class="question" style="flex:1;justify-content:flex-start">Voortgang van Thiago</h2>
+      </div>
+      <div class="report" id="report"><p class="parent">Laden…</p></div>
+    </section>`);
+    el.querySelector('#back').onclick = () => show(home());
+    const box = el.querySelector('#report');
+    el.querySelector('.bar').after(settingsPanel(() => show(parents())));
+    const top = k => S.lvl[k] >= GAMES[k].maxLvl ? '<small class="topmark">★ hoogste niveau</small>' : '';
+    const lvlLine = Object.entries(GAMES).map(([k, g]) => `<div class="kpi"><span>${g.title}</span><b>niveau ${S.lvl[k]}</b><small>van ${g.maxLvl} · ${g.levelText[S.lvl[k] - 1]}</small>${top(k)}</div>`).join('');
+    const head = `<div class="kpis">${lvlLine}<div class="kpi"><span>Pokédex</span><b>${S.caught.length} / ${POKE.length}</b><small>gevangen</small></div></div>`;
+    const render = rows => {
+      if (!rows.length) { box.innerHTML = head + `<p class="parent">Nog geen oefeningen gedaan. Na de eerste antwoorden verschijnt hier per dag wat Thiago heeft gedaan.</p>`; return; }
+      rows = rows.slice().sort((a, b) => b.date.localeCompare(a.date));
+      const fmt = ds => new Date(ds + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+      const daysAgo = n => today(new Date(Date.now() - n * 864e5));
+      const mins = secs => Math.max(1, Math.round((secs || 0) / 60));
+      // the learning notes ask for makkelijk / nog lastig rather than bare scores
+      // makkelijk: at least nine in ten right at once. oefenen: three in four. below that: nog lastig.
+      const feelOf = (answered, firstTry) => answered < 3 ? ['even geprobeerd', 'tag-try'] : firstTry / answered >= .9 ? ['makkelijk', 'tag-easy']
+        : firstTry / answered >= .75 ? ['oefenen', 'tag-mid'] : ['nog lastig', 'tag-hard'];
+      const week = rows.filter(r => r.date >= daysAgo(6)), prev = rows.filter(r => r.date < daysAgo(6) && r.date >= daysAgo(13));
+      const sum = (list, f) => list.reduce((t, r) => t + (r[f] || 0), 0);
+      const playDays = new Set(week.map(r => r.date)).size;
+
+      let html = head + `<div class="kpis">
+        <div class="kpi"><span>Deze week</span><b>${playDays} ${playDays === 1 ? 'dag' : 'dagen'}</b><small>gespeeld</small></div>
+        <div class="kpi"><span>Speeltijd deze week</span><b>${week.some(r => r.secs) ? mins(sum(week, 'secs')) + ' min' : '–'}</b><small>ongeveer</small></div>
+        <div class="kpi"><span>Vragen deze week</span><b>${sum(week, 'answered')}</b><small>${sum(week, 'answered') ? Math.round(100 * sum(week, 'firstTry') / sum(week, 'answered')) + '% in 1x goed' : ''}</small></div>
+        <div class="kpi"><span>Gevangen deze week</span><b>${sum(week, 'catches')}</b><small>Pokémon</small></div>
+      </div>`;
+
+      // per game: this week against the week before
+      html += `<h3>Per spel, deze week</h3><div class="tablewrap"><table><thead><tr><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>Zelf in 1x goed</th><th>Vorige week</th><th>Niveau nu</th></tr></thead><tbody>`;
+      for (const [k, g] of Object.entries(GAMES)) {
+        const w = week.filter(r => r.game === k), pv = prev.filter(r => r.game === k);
+        const a = sum(w, 'answered'), f = sum(w, 'firstTry'), pa = sum(pv, 'answered'), pf = sum(pv, 'firstTry');
+        const help = sum(w, 'helped');
+        const feel = feelOf(a - help, f);
+        const pct = a ? Math.round(100 * f / a) : null, ppct = pa ? Math.round(100 * pf / pa) : null;
+        const trend = pct === null || ppct === null ? '' : pct > ppct + 4 ? ' ▲' : pct < ppct - 4 ? ' ▼' : ' =';
+        html += `<tr><td>${g.title}${help ? `<small> · ${help}× met hulp</small>` : ''}</td><td>${a ? `<span class="tag ${feel[1]}">${feel[0]}</span>` : '<small>niet gespeeld</small>'}</td><td>${a}</td><td>${pct === null ? '' : pct + '%' + trend}</td><td>${ppct === null ? '' : ppct + '%'}</td><td>${g.levelText[S.lvl[k] - 1]} ${top(k)}</td></tr>`;
+      }
+      html += `</tbody></table></div><p class="parent"><b>Makkelijk</b>: minstens 9 van de 10 in één keer goed. <b>Oefenen</b>: 3 van de 4. <b>Nog lastig</b>: minder. Bij lezen telt een voorbeeld als hulp. Hij krijgt dezelfde bal. Het niveau gaat omhoog na vier keer achter elkaar zelfstandig in één keer goed, en pas omlaag als hij twee van de laatste zes vragen echt niet wist. ★ betekent dat er in dit spel geen hoger niveau meer is.</p>`;
+
+      // what keeps going wrong: count the same question over the last two weeks
+      const counts = {};
+      rows.filter(r => r.date >= daysAgo(13)).forEach(r => (r.misses || []).forEach(m => {
+        const [q, picked] = m.split(' → ');
+        const c = counts[q] || (counts[q] = { n: 0, picked: [] });
+        c.n++; if (picked && !c.picked.includes(picked)) c.picked.push(picked);
+      }));
+      const hard = Object.entries(counts).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+      if (hard.length) html += `<h3>Nog lastig (laatste 2 weken)</h3><ul class="misses">${hard.map(([q, c]) => `<li><b>${q}</b> <span>${c.n}× fout · koos ${c.picked.slice(0, 3).join(', ')}</span></li>`).join('')}</ul><p class="parent">Handig om samen nog eens te oefenen: eerst voordoen, dan samen.</p>`;
+      const back = Object.entries(S.retry || {}).flatMap(([k, list]) => GAMES[k] ? list.map(r => r.item) : []);
+      if (back.length) html += `<p class="parent">Deze komen vanzelf terug in het spel: <b>${back.join(', ')}</b>.</p>`;
+
+      // day by day: the highest level he played, and where he ended when that was lower
+      const lvlCell = r => {
+        const t = GAMES[r.game] && GAMES[r.game].levelText;
+        if (!r.level || !t) return r.level || '';
+        const hi = Math.max(r.top || 0, r.level);
+        return t[hi - 1] + (hi > r.level ? ` <small>(eindigde op ${t[r.level - 1]})</small>` : '');
+      };
+      const byDate = {};
+      rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+      html += `<h3>Per dag</h3><div class="tablewrap"><table><thead><tr><th>Dag</th><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>Zelf in 1x goed</th><th>Fout</th><th>Tijd</th><th>Niveau</th><th>Gevangen</th></tr></thead><tbody>`;
+      for (const [date, list] of Object.entries(byDate).slice(0, 21)) {
+        list.forEach((r, i) => {
+          const share = r.answered ? r.firstTry / r.answered : 0;
+          const feel = feelOf(r.answered - (r.helped || 0), r.firstTry);
+          html += `<tr>${i === 0 ? `<td rowspan="${list.length}">${fmt(date)}</td>` : ''}<td>${(GAMES[r.game] || { title: r.game }).title}</td><td><span class="tag ${feel[1]}">${feel[0]}</span></td><td>${r.answered}</td><td>${r.firstTry} <small>(${Math.round(100 * share)}%)</small></td><td>${r.wrong}</td><td>${r.secs ? mins(r.secs) + ' min' : ''}</td><td>${lvlCell(r)}</td><td>${r.catches || 0}</td></tr>`;
+        });
+      }
+      html += `</tbody></table></div>`;
+      box.innerHTML = html;
+    };
+    const local = Object.values(S.log || {});
+    if (!db) { render(local); return el; }
+    db.collection('days').orderBy('date', 'desc').limit(120).get()
+      .then(q => { const rows = q.docs.map(d => d.data()); render(rows.length ? rows : local); })
+      .catch(() => render(local));
+    return el;
+  }
+
+  function show(el) { app.innerHTML = ''; app.append(el); window.scrollTo(0, 0); }
+  show(home());
+
+  // On the GitHub site a service worker keeps a copy of the whole game on the device, so it also works without internet.
+  try {
+    if (!preview && 'serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  } catch (e) {}
+
+  // Update a visible collection after a tab switch or a browser back/forward restore.
+  function refreshCollection() {
+    try { if (!syncCollection()) return; } catch (e) { return; }
+    if (app.querySelector('.dex')) dex();
+    else if (app.querySelector('.hello')) show(home());
+  }
+  window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) refreshCollection(); });
+  window.addEventListener('pageshow', refreshCollection);
+
+  // This standalone edition keeps progress only on the device.
+})();
+</script>
+
+</body>
+</html>

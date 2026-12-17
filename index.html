@@ -578,12 +578,13 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   const preview = /(^|\.)githack\.com$/.test(location.hostname);
   const KEY = 'thiago-pokewereld-v1' + (preview ? ':' + location.pathname : '');
   const fresh = () => ({ v: 3, books: [], caught: [25], lvl: { tel: 1, som: 1, keer: 1, hoeveel: 1, buren: 1, meer: 1, klank: 1, sorteer: 1, lees: 1, zoek: 1, doe: 1, speur: 1, bouw: 1 }, mute: false, audio: { mode: 'zelf', speech: true, effects: true, music: true, math: false }, focus: 'l', voiceName: '' });
-  let S = fresh();
+  let S = fresh(), lastRaw = null;
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const old = migrate(JSON.parse(raw));
       S = Object.assign(fresh(), old, { v: 3 });
+      lastRaw = raw;
       S.lvl = Object.assign(fresh().lvl, old.lvl || {});
       S.audio = Object.assign(fresh().audio, old.audio || {});
       // v2 added 'plus over de 10' as sums level 4, so the old minus levels 4 and 5 move up one
@@ -595,8 +596,40 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   // Progress also goes to the artifact's shared store (when signed in on claude.ai), so a parent can check it from any device.
   let db = null;
   let saveTimer = null;
-  const save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  // A suspended tab may have missed catches or a parent reset. Only read this edition's save.
+  function syncCollection() {
+    const raw = localStorage.getItem(KEY);
+    if (raw === lastRaw) return false;
+    const latest = raw && JSON.parse(raw);
+    if (!latest || latest.resetAt !== S.resetAt) {
+      // Do not write an old collection back after "Wis alles".
+      location.reload();
+      return null;
+    }
+    S.caught = [...new Set([...latest.caught, ...S.caught])];
+    if (S.books) S.books = [...new Set([...(latest.books || []), ...S.books])];
+    // The same mission bonus may already have been earned or opened in another tab.
+    S.daily = latest.daily;
+    S.week = latest.week;
+    S.bonusQ = latest.bonusQ || 0;
+    lastRaw = raw;
+    // Two writes can overlap. Repair just the missing catches in the newer save.
+    if (S.caught.some(id => !latest.caught.includes(id)) && localStorage.getItem(KEY) === raw) {
+      const repaired = JSON.stringify({ ...latest, caught: S.caught });
+      localStorage.setItem(KEY, repaired);
+      lastRaw = repaired;
+    }
+    return true;
+  }
+
+  const save = (reset = false) => {
+    try {
+      if (reset) S.resetAt = Date.now();
+      else if (syncCollection() === null) return;
+      const raw = JSON.stringify(S);
+      localStorage.setItem(KEY, raw);
+      lastRaw = raw;
+    } catch (e) {}
     if (!db) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => db.doc('progress/state').set({ v: 3, caught: S.caught, books: S.books, lvl: S.lvl, updated: Date.now() }).catch(() => {}), 400);
@@ -1550,7 +1583,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     switchTo(section);
 
     el.querySelector('#dexbtn').onclick = dex;
-    if (el.querySelector('#bonus')) el.querySelector('#bonus').onclick = () => { S.bonusQ--; save(); show(catchScreen('bonus')); };
+    if (el.querySelector('#bonus')) el.querySelector('#bonus').onclick = () => show(catchScreen('bonus'));
     // the chess page lives next to this one on the GitHub site only
     try { if (window.self === window.top && location.protocol.startsWith('http')) el.querySelector('#schaak').hidden = false; } catch (e) {}
     el.querySelector('#ouders').onclick = () => show(pinScreen());
@@ -1761,6 +1794,12 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   }
 
   function catchScreen(key) {
+    // Choose from the current collection and spend a bonus in the same save as its catch.
+    try { if (syncCollection() === null) return home(); } catch (e) {}
+    if (key === 'bonus') {
+      if (!(S.bonusQ > 0)) return home();
+      S.bonusQ--;
+    }
     const left = POKE.filter(p => !S.caught.includes(p[0]));
     const [id, name] = left.length ? pick(left) : pick(POKE);
     const isNew = !S.caught.includes(id);
@@ -1797,7 +1836,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       const dexb = $(`<button class="go alt">Mijn Pokédex</button>`); dexb.onclick = dex;
       const homeb = $(`<button class="go alt">🏠 Ander spel</button>`); homeb.onclick = () => show(home());
       if (S.bonusQ > 0) {
-        const bonus = $(`<button class="go">🎁 Bonus!</button>`); bonus.onclick = () => { S.bonusQ--; save(); show(catchScreen('bonus')); };
+        const bonus = $(`<button class="go">🎁 Bonus!</button>`); bonus.onclick = () => show(catchScreen('bonus'));
         row.append(bonus);
         if (weekDone && guided()) setTimeout(() => el.isConnected && say(`Weekmissie klaar! Je speelde op ${WEEKDAYS} dagen. Je krijgt een bonus Pokémon!`), 2600);
         else if (missionDone && guided()) setTimeout(() => el.isConnected && say('Dagmissie klaar! Je krijgt een bonus Pokémon!'), 2600);
@@ -1941,7 +1980,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       const keep = { voiceName: S.voiceName, focus: S.focus, mute: S.mute, audio: S.audio, log: {} };
       for (const k of Object.keys(HIST)) HIST[k].length = 0;
       S = Object.assign(fresh(), keep);
-      save();
+      save(true);
     });
     return panel;
   }
@@ -2070,6 +2109,15 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   try {
     if (!preview && 'serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   } catch (e) {}
+
+  // Update a visible collection after a tab switch or a browser back/forward restore.
+  function refreshCollection() {
+    try { if (!syncCollection()) return; } catch (e) { return; }
+    if (app.querySelector('.dex')) dex();
+    else if (app.querySelector('.hello')) show(home());
+  }
+  window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) refreshCollection(); });
+  window.addEventListener('pageshow', refreshCollection);
 
   (async () => {
     if (!window.claude || !window.claude.use) return;

@@ -469,6 +469,12 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       <div class="foot"><p class="note">Begin bij de toren en ga zo verder. Kent hij een paar stukken? Probeer dan de Pionnenrace.</p>
         <button class="chip" id="parent">👪 Ouders</button></div>
     </div>`);
+    // Chess is shared. Return to the edition that opened it, even after a reload.
+    if (!framed && location.search === '?from=thiago_2') {
+      const link = el.querySelector('#poke');
+      link.href = '../thiago_2/';
+      link.append(' 2');
+    }
     const grid = el.querySelector('#learn');
     PIECES.forEach((p, i) => {
       const d = doneOf(p.id);
