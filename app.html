@@ -271,6 +271,85 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   .ans { min-width: 92px; min-height: 92px; font-size: 48px; }
   .ans.pic { min-width: 100px; min-height: 100px; font-size: 58px; }
 }
+
+/* Reading and maths share the same home screen. Keep the two book destinations together. */
+.subjects { display:grid; grid-template-columns:repeat(2,1fr); background:#c5dff5; padding:6px; border-radius:24px; gap:6px; }
+.subjects button { background:none; padding:8px; border-radius:19px; font-size:clamp(21px,3vw,30px); font-weight:800; }
+.subjects [aria-pressed=true] { background:#235fa7; color:white; box-shadow:0 4px 0 #174880; }
+.booklinks { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+.booklinks button { display:flex; text-align:left; justify-content:space-between; align-items:center; gap:10px; padding:0 20px; background:#fff4cf; border-radius:24px; box-shadow:0 6px 0 #e4bb60; overflow:hidden; }
+.booklinks button + button { background:#ecfbf6; box-shadow:0 6px 0 #82c9b3; }
+.booklinks b { font-size:clamp(21px,3vw,32px); line-height:1; display:block; }
+.booklinks small { font-size:18px; display:block; margin-top:5px; }
+.booklinks .picture { width:32%; max-width:168px; align-self:stretch; margin-right:-20px; object-fit:cover; }
+.booklinks .stack { font-size:54px; }
+.tiles { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.tile { padding:16px 98px 16px 18px; min-height:165px; }
+.tile img.peek { width:96px; }
+.tile .art { font-size:38px; margin-top:14px; }
+.tile h2 { font-size:clamp(23px,2.4vw,28px); overflow-wrap:anywhere; }
+.tile .dots { gap:3px; }
+.tile .dots i { width:9px; height:9px; }
+.tile .lvl { right:12px; top:12px; }
+.tile .done { width:22px; height:22px; }
+.screen .mission { padding:8px 14px; font-size:clamp(15px,1.7vw,18px); }
+.screen .mdots i { width:14px; height:14px; }
+@media (min-width:741px) and (max-width:970px) {
+  .screen .mission { gap:5px; padding:8px 10px; }
+}
+.library h2 { margin:0; font-size:clamp(25px,4vw,40px); }
+.library .bar { gap:18px; }
+.covers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:24px; }
+.cover, .pagecard { border-radius:26px; background:white; box-shadow:0 8px 0 var(--shadow); padding:14px; }
+.cover { border-left:12px solid #3475bd; font:700 34px var(--read); }
+.cover:nth-child(2n) { border-color:#ef883c; }
+.cover:nth-child(3n) { border-color:#319876; }
+.picture { display:block; width:100%; border-radius:18px; }
+.pagecount { flex:1; text-align:center; font-size:26px; font-weight:700; }
+.pagecard { display:grid; justify-items:center; gap:12px; }
+.line { background:none; font:700 clamp(38px,7vw,80px)/1.25 var(--read); margin:0; text-align:center; }
+.pagecard .picture, .reveal { width:min(100%,550px,52vh); aspect-ratio:32/21; }
+.reveal { background:#f0f8ff; border:4px dashed #95bce3; border-radius:20px; color:#215999; font-weight:800; font-size:36px; }
+.pagecard .picture { animation:pop .35s; }
+.ans.action { background:white; padding:8px; min-width:0; min-height:0; width:min(30%,270px); box-shadow:0 6px 0 var(--shadow); }
+.ans.action.wrong { opacity:.45; }
+.ans.action.right { background:var(--green); }
+.stage > .picture { width:min(50%,320px); }
+.stage.locked button { pointer-events:none; }
+.soundrow, .rack, .slots { display:flex; width:100%; gap:12px; justify-content:center; flex-wrap:wrap; }
+.soundrow .chip { font-size:24px; background:var(--sky); min-height:64px; }
+.soundrow .replay { font-size:38px; }
+.modelword { font-size:clamp(44px,7vw,76px); }
+.slots span, .lettertile { display:grid; place-items:center; font:700 clamp(30px,6vw,64px)/1 var(--read); width:clamp(56px,15vw,120px); height:clamp(68px,13vw,106px); border-radius:18px; }
+.slots span { background:var(--sky); border-bottom:6px solid var(--blue); }
+.lettertile { background:var(--yellow); box-shadow:0 5px 0 #c99a00; }
+.lettertile:disabled { visibility:hidden; }
+.lettertile.try { animation:shake .4s; }
+.big-word { max-width:100%; font-size:clamp(55px,12vw,126px); letter-spacing:2px; }
+.ans.word { font-size:clamp(28px,5vw,50px); padding-inline:16px; }
+@media(max-width:740px) {
+  .booklinks { grid-template-columns:1fr; }
+  .booklinks button { min-height:80px; }
+  .booklinks small { font-size:15px; }
+  .booklinks .picture { max-width:128px; }
+  .booklinks .stack { font-size:38px; }
+  .answers { gap:8px; }
+  .ans.action { padding:3px; border-radius:14px; }
+  .ans.word { min-width:70px; padding-inline:9px; }
+  .lvlbtn .dots { display:none; }
+  .bar { flex-wrap:wrap; }
+  .big-word { letter-spacing:0; }
+}
+
+/* Soft feedback and independent controls for narration, effects and the catch melody. */
+.audio-settings { gap:10px; align-items:center; }
+.audio-settings label:has(input) { flex-direction:row; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:#edf6ff; color:var(--ink); cursor:pointer; }
+.audio-settings input { width:22px; height:22px; accent-color:var(--blue); }
+#soundinfo { margin:0; max-width:80ch; }
+.ans.wrong, .scene .sc.wrong { animation:none; opacity:.38; transition:opacity .32s; }
+.line .g { display:inline-block; transition:color .18s; }
+.line:not(.whole) .lit { color:var(--blue); }
+.question .offer-help, .soundrow .offer-help { outline:4px solid var(--yellow); background:#fff4cf; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
@@ -346,11 +425,18 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   const zoem = x => x.g.map(k => 'klank:' + k);
   const wordHTML = (x, firstRed) => x.g.map((g, i) => `<span class="g${firstRed && i === 0 ? ' first' : ''}">${g}</span>`).join('');
   // zoemen made visible: light up each sound in turn, then the whole word
+  const highlights = new WeakMap();
+  function cancelHighlights(el) {
+    for (const id of highlights.get(el) || []) clearTimeout(id);
+    highlights.delete(el);
+  }
   const zoemShow = (el) => {
+    cancelHighlights(el);
     const gs = [...el.querySelectorAll('.g')];
     el.classList.remove('whole'); gs.forEach(g => g.classList.remove('lit'));
-    gs.forEach((g, i) => setTimeout(() => g.classList.add('lit'), 150 + i * 550));
-    setTimeout(() => el.classList.add('whole'), 300 + gs.length * 550);
+    const ids = gs.map((g, i) => setTimeout(() => g.classList.add('lit'), 150 + i * 550));
+    ids.push(setTimeout(() => el.classList.add('whole'), 300 + gs.length * 550));
+    highlights.set(el, ids);
   };
 
   // Pictures for 'Zoek het woord': he reads a word and taps that thing in the picture.
@@ -382,20 +468,112 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   const sceneWords = sc => [...sc.areas, ...sc.things].map(t => t[0]).filter(Boolean);
   // the sounds of a scene word (from the word list when it is there); a phrase is split in words
   const sceneG = w => w.includes(' ') ? w.split(' ') : (WORDS.find(x => x.w === w) || { g: (SCENE_G[w] || w.split('').join('-')).split('-') }).g;
-  // level 1: three single sounds (zon, vis). level 2: longer sounds or more of them (gras, boom). level 3: two words.
-  const sceneLvl = w => w.includes(' ') ? 3 : sceneG(w).length <= 3 && sceneG(w).every(g => g.length === 1) ? 1 : 2;
+  // Cumulative reading steps. A long vowel or two-letter sound stays on one tile.
+  const STEPS = [
+    ['korte woorden', 'm n r v s z b p t k l j h w f a e i o u'],
+    ['aa', 'aa'], ['oo', 'oo'], ['ee', 'ee'], ['oe', 'oe'], ['ui', 'ui'],
+    ['meer klanken', 'd eu uu ij ei ie'], ['vier klanken', ''],
+    ['lastige woorden', 'sch ng g ch'], ['lange woorden', 'au pp mm ff ll kk']
+  ];
+  const alphabet = STEPS.map((_, i) => new Set(STEPS.slice(0, i + 1).flatMap(([, sounds]) => sounds.split(' ').filter(Boolean))));
+  const known = level => alphabet[level - 1] || new Set();
+  const fits = (parts, level) => parts.every(g => known(level).has(g));
+  function stepOf(x) {
+    // Words with multiple syllables or non-transparent spellings are for explicit later levels only.
+    if (x.lvl >= 3) return x.lvl + 6;
+    if (x.g.length > 3) return 8;
+    const index = STEPS.findIndex((_, i) => fits(x.g, i + 1));
+    return index < 0 ? Infinity : index + 1;
+  }
+  const readingLevels = n => ({ levelText: STEPS.slice(0, n).map(s => s[0]), maxLvl: n });
+  const chooseReading = (list, lvl, step) => {
+    const current = list.filter(x => step(x) === lvl), review = list.filter(x => step(x) < lvl);
+    return pick(!current.length || (review.length && Math.random() < .32) ? review : current);
+  };
+
+  // Each set contrasts real words. A spoken target avoids ambiguous picture names.
+  const CASES = [
+    ['vis', 'vos', 'vin'], ['bal', 'bel', 'bol'], ['pen', 'pet', 'pan'],
+    ['bok', 'bot', 'bol'], ['kat', 'mat', 'rat'], ['kip', 'lip', 'wip'],
+    ['mis', 'mus', 'mes'], ['tas', 'jas', 'kas'], ['zon', 'zin', 'zit'],
+    ['maan', 'man', 'baan'], ['ram', 'raam', 'raap'], ['boom', 'boot', 'boon'],
+    ['bos', 'boos', 'boon'], ['been', 'teen', 'meen'], ['zeep', 'zeef', 'zee'],
+    ['boek', 'boef', 'boel'], ['poes', 'poel', 'poep'], ['muis', 'huis', 'buis'],
+    ['tuin', 'puin', 'tuit']
+  ];
+  const splitWord = word => word.match(/aa|oo|ee|oe|ui|./g);
+  const casesFor = level => CASES.filter(group => group.every(w => fits(splitWord(w), level)));
+
+  // Each page pairs one short decodable line with a reveal. Sound effects are never reading targets.
+  const BOOKS = [
+    { id: 'vis', cover: '🎣', title: 'ik vis', pages: [
+      ['ik vis.', 'vis'], ['ik mis!', 'mis'], ['ik ben nat!', 'nat']
+    ] },
+    { id: 'ren', cover: '⚽', title: 'ik ren', pages: [
+      ['ik ren.', 'ren'], ['ik val!', 'val'], ['ik zit.', 'zit']
+    ] },
+    { id: 'kip', cover: '🐣', title: 'tik tik', pages: [
+      ['tik, tik.', 'tik'], ['ik pik.', 'pik'], ['ik ben los!', 'los']
+    ] },
+    { id: 'hap', cover: '🧀', title: 'hap!', pages: [
+      ['ik pak vis.', 'pakvis'], ['ik pak kaas.', 'kaas'], ['ik eet.', 'eet']
+    ] }
+  ];
+  const lineParts = line => line.match(/[a-z]+/g).map(splitWord);
+  const bookLevel = book => {
+    const lines = [book.title, ...book.pages.map(p => p[0])];
+    const index = STEPS.findIndex((_, i) => lines.every(line => fits(lineParts(line).flat(), i + 1)));
+    return index < 0 ? Infinity : index + 1;
+  };
+  const ACTIONS = [
+    ['ik ren', 'ren'], ['ik zit', 'zit'], ['ik val', 'val'], ['ik vis', 'vis'],
+    ['ik pak vis', 'pakvis'], ['ik pak sap', 'sap'], ['ik pak kaas', 'kaas'], ['ik eet', 'eet']
+  ];
+  const actionLevel = line => line.includes('kaas') ? 3 : line.includes('eet') ? 4 : line.startsWith('ik pak') ? 2 : 1;
+  const actionsFor = level => ACTIONS.filter(([line]) =>
+    actionLevel(line) <= level && fits(lineParts(line).flat(), level));
+
+  // The scene game has fewer vowel examples. Introduce clusters after the simple words.
+  const sceneSteps = ['korte woorden', 'aa', 'oo', 'ee', 'ui', 'meer klanken', 'vier klanken', 'lastige woorden', 'korte zinnen'];
+  const sceneStep = w => {
+    if (w.includes(' ')) return 9;
+    if (['lucht', 'weg', 'zand', 'krab', 'bloem', 'gras'].includes(w)) return 8;
+    const g = sceneG(w);
+    if (g.length > 3) return 7;
+    return g.includes('aa') ? 2 : g.includes('oo') ? 3 : g.includes('ee') ? 4 :
+      g.includes('ui') ? 5 : g.some(k => k.length > 1) ? 6 : 1;
+  };
+  const scenePairs = SCENES.flatMap(sc => sceneWords(sc).map(w => [sc, w]));
+  const READING = ['lees', 'zoek', 'doe', 'speur', 'bouw', 'klank', 'sorteer'];
+  const levelMap = { lees: [1, 2, 9, 10], zoek: [1, 2, 9] };
+  function migrate(data) {
+    if (!data || data.v >= 3) return data;
+    for (const [k, levels] of Object.entries(levelMap)) {
+      const map = n => levels[n - 1] || 1;
+      if (data.lvl?.[k]) data.lvl[k] = map(data.lvl[k]);
+      for (const r of data.retry?.[k] || []) r.lvl = map(r.lvl);
+      for (const d of Object.values(data.log || {})) if (d.game === k) {
+        if (d.level) d.level = map(d.level);
+        if (d.top) d.top = map(d.top);
+      }
+    }
+    return data;
+  }
 
   // ---------- storage ----------
-  const KEY = 'thiago-pokewereld-v1';
-  const fresh = () => ({ v: 2, caught: [25], lvl: { tel: 1, som: 1, keer: 1, hoeveel: 1, buren: 1, meer: 1, klank: 1, sorteer: 1, lees: 1, zoek: 1 }, mute: false, focus: 'l', voiceName: '' });
+  // Previews share a host with other repositories. Keep their play history separate.
+  const preview = /(^|\.)githack\.com$/.test(location.hostname);
+  const KEY = 'thiago-pokewereld-v1' + (preview ? ':' + location.pathname : '');
+  const fresh = () => ({ v: 3, books: [], caught: [25], lvl: { tel: 1, som: 1, keer: 1, hoeveel: 1, buren: 1, meer: 1, klank: 1, sorteer: 1, lees: 1, zoek: 1, doe: 1, speur: 1, bouw: 1 }, mute: false, audio: { mode: 'zelf', speech: true, effects: true, music: true, math: false }, focus: 'l', voiceName: '' });
   let S = fresh(), lastRaw = null;
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const old = JSON.parse(raw);
-      S = Object.assign(fresh(), old);
+      const old = migrate(JSON.parse(raw));
+      S = Object.assign(fresh(), old, { v: 3 });
       lastRaw = raw;
       S.lvl = Object.assign(fresh().lvl, old.lvl || {});
+      S.audio = Object.assign(fresh().audio, old.audio || {});
       // v2 added 'plus over de 10' as sums level 4, so the old minus levels 4 and 5 move up one
       if (!old.v && S.lvl.som >= 4) S.lvl.som++;
       // the picture game came later: a child who already reads longer words starts there
@@ -441,7 +619,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     } catch (e) {}
     if (!db) return;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => db.doc('progress/state').set({ caught: S.caught, lvl: S.lvl, updated: Date.now() }).catch(() => {}), 400);
+    saveTimer = setTimeout(() => db.doc('progress/state').set({ v: 3, caught: S.caught, books: S.books, lvl: S.lvl, updated: Date.now() }).catch(() => {}), 400);
   };
   const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const dayCache = {};
@@ -454,13 +632,13 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     const id = `${today()}_${key}`;
     return S.log[id] || (S.log[id] = { date: today(), game: key, answered: 0, firstTry: 0, wrong: 0, catches: 0, secs: 0, misses: [] });
   };
-  const logLocal = (key, ok, firstTry, item, picked) => {
+  const logLocal = (key, ok, firstTry, item, picked, helped = false) => {
     const d = localDay(key);
     const now = Date.now();
     // play time: time between answers, capped so a break doesn't count
     if (lastAnswerAt) d.secs = (d.secs || 0) + Math.min(60, Math.round((now - lastAnswerAt) / 1000));
     lastAnswerAt = now;
-    if (ok) { d.answered++; if (firstTry) d.firstTry++; }
+    if (ok) { d.answered++; if (firstTry) d.firstTry++; if (helped) d.helped = (d.helped || 0) + 1; }
     else { d.wrong++; d.misses = [...d.misses, `${item} → ${picked}`].slice(-30); }
     // the level he ended on, and the highest one he played that day
     d.level = S.lvl[key]; d.top = Math.max(d.top || 0, S.lvl[key]);
@@ -469,8 +647,8 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     for (const k of Object.keys(S.log)) if (S.log[k].date < cutoff) delete S.log[k];
     save();
   };
-  const logAnswer = (key, ok, firstTry, item, picked) => {
-    logLocal(key, ok, firstTry, item, picked);
+  const logAnswer = (key, ok, firstTry, item, picked, helped = false) => {
+    logLocal(key, ok, firstTry, item, picked, helped);
     if (!db) return;
     logChain = logChain.then(async () => {
       const id = `${today()}_${key}`;
@@ -480,7 +658,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         dayCache[id] = (snap && snap.exists && { ...snap.data(), misses: [...(snap.data().misses || [])] }) || { date: today(), game: key, answered: 0, firstTry: 0, wrong: 0, catches: 0, misses: [] };
       }
       const d = dayCache[id];
-      if (ok) { d.answered++; if (firstTry) d.firstTry++; }
+      if (ok) { d.answered++; if (firstTry) d.firstTry++; if (helped) d.helped = (d.helped || 0) + 1; }
       else { d.wrong++; d.misses = [...d.misses, `${item} → ${picked}`].slice(-30); }
       d.level = S.lvl[key]; d.top = Math.max(d.top || 0, S.lvl[key]); d.updated = Date.now();
       await ref.set(d).catch(() => {});
@@ -497,16 +675,93 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     });
   };
 
+  // A single mute switch overrides all three channels without losing the parent's preferences.
+  const enabled = channel => !S.mute && S.audio[channel];
+  const guided = () => enabled('speech') && S.audio.mode === 'samen';
+  function autoPrompt(key, task) {
+    if (!enabled('speech')) return [];
+    if (!READING.includes(key)) return S.audio.math ? task.spoken : [];
+    if (guided()) return task.spoken;
+    return task.listen || [];
+  }
+
+  // Short, locally generated sounds. No downloads, continuous background music or speech required.
+  const sounding = new Set();
+  function stopCues() {
+    for (const source of sounding) { try { source.stop(); } catch {} }
+    sounding.clear();
+  }
+  function cue(name) {
+    if (!enabled(name === 'catch' ? 'music' : 'effects') || !actx) return;
+    try {
+      const now = actx.currentTime;
+      function play(source, node, offset, duration, volume) {
+        const start = now + offset, gain = actx.createGain();
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + .009);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        node.connect(gain); gain.connect(actx.destination);
+        sounding.add(source);
+        source.onended = () => { sounding.delete(source); gain.disconnect(); };
+        source.start(start); source.stop(start + duration);
+      }
+      function note(hz, offset, duration, volume, end = hz) {
+        const osc = actx.createOscillator();
+        osc.frequency.setValueAtTime(hz, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(end, now + offset + duration);
+        play(osc, osc, offset, duration, volume);
+      }
+      function rustle(offset, duration, hz, volume) {
+        const buffer = actx.createBuffer(1, Math.ceil(actx.sampleRate * duration), actx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        const src = actx.createBufferSource(), filter = actx.createBiquadFilter();
+        src.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = hz;
+        src.connect(filter);
+        play(src, filter, offset, duration, volume);
+      }
+      switch (name) {
+        case 'right': note(880, .05, .45, .075); note(1320, .09, .3, .025); break;
+        case 'tile': note(710, 0, .07, .09, 270); break;
+        case 'page': rustle(0, .16, 1250, .18); rustle(.08, .22, 2400, .09); break;
+        case 'nat':
+          rustle(0, .64, 1900, .23);
+          [310, 460, 390, 610].forEach((hz, i) => note(hz, i * .075, .14, .06, hz * 2.2));
+          break;
+        case 'val': note(195, 0, .35, .15, 58); rustle(.02, .25, 490, .21); break;
+        case 'tik': case 'pik': [0, .19].forEach(t => note(590, t, .08, .08, 360)); break;
+        case 'los': [0, .2].forEach(t => note(1290, t, .14, .052, 2360)); break;
+        case 'eet': [0, .16].forEach(t => rustle(t, .14, 1100, .22)); break;
+        case 'catch':
+          [523, 659, 784, 1047, 988, 1175, 1319].forEach((hz, i) =>
+            note(hz, i * .115, i === 6 ? .7 : .29, .078));
+          break;
+      }
+    } catch { /* The visual reward always works, even without Web Audio. */ }
+  }
+
   // ---------- speech ----------
   // The iPad's own Dutch voice (Xander/Claire) by default. Built-in computer recordings (voice.json: phrase -> mp3,
   // played with Web Audio) are an optional fallback for devices without a Dutch voice.
   let clips = null, actx = null;
   const decoded = {};
   let playToken = 0, playing = null;
-  const loadClips = () => { if (!clips) fetch('voice.json').then(r => r.json()).then(j => { clips = j; }).catch(() => {}); };
-  if (S.voiceName === 'builtin') loadClips();
+  // The original voice pack predates the f and ie words.
+  let loading;
+  const extras = ['f', 'ie'];
+  const loadClips = () => loading ||= Promise.all([
+    fetch('voice.json').then(r => r.json()),
+    ...extras.map(g => fetch('klank-' + g + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null))
+  ]).then(([pack, ...audio]) => {
+    extras.forEach((g, i) => {
+      if (audio[i]) pack['klank:' + g] ||= btoa(String.fromCharCode(...new Uint8Array(audio[i])));
+    });
+    clips = pack;
+  }).catch(() => { loading = null; });
+  loadClips();
   const unlock = () => {
     try {
+      if (S.mute) return;
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state !== 'running') actx.resume();
       // a silent buffer unlocks audio on iOS
@@ -557,7 +812,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   const PAUSE = '|pause|';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const deviceSay = text => new Promise(done => {
-    if (!window.speechSynthesis) return done();
+    if (!enabled('speech') || !window.speechSynthesis) return done();
     try {
       // iPad hands out fresh voice objects; a stale one is silently replaced by the English default
       pickVoice();
@@ -569,41 +824,94 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       speechSynthesis.speak(u);
     } catch (e) { done(); }
   });
-  // say('Goed zo!', '7') plays each phrase in turn
-  // say(...) resolves when it has finished speaking (or after a safety timeout, since onend is not always reliable)
-  const say = (...parts) => {
-    if (S.mute) return Promise.resolve();
+  // Use the bundled Dutch phoneme clips even with an iPad voice. Never speak a letter name.
+  async function playClip(key, token) {
+    if (!enabled('speech') || !actx || !clips?.[key]) return false;
+    try {
+      if (actx.state !== 'running') await Promise.race([actx.resume(), wait(350)]);
+      if (actx.state !== 'running') return false;
+      const buffer = await getBuf(key);
+      if (token !== playToken) return true;
+      await new Promise(done => {
+        const src = actx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(actx.destination);
+        src.onended = done;
+        playing = src;
+        src.start();
+        setTimeout(done, buffer.duration * 1000 + 300);
+      });
+      return true;
+    } catch { return false; }
+  }
+  async function say(...parts) {
+    if (!enabled('speech')) return;
     stopAll();
     const token = playToken;
-    const useClips = S.voiceName === 'builtin' && clips && actx && parts.every(p => p === PAUSE || clips[p]);
-    if (!useClips) {
-      if (!voice) pickVoice();
-      // a device voice would read single sounds as letter names ("el"), so those are only shown, not spoken
-      const groups = parts.filter(p => !p.startsWith('klank:')).join(' ').split(PAUSE).map(t => t.trim()).filter(Boolean);
-      return (async () => {
-        for (let i = 0; i < groups.length; i++) {
-          if (token !== playToken) return;
-          if (i) await wait(700);
-          await deviceSay(groups[i]);
-        }
-      })();
+    const useClips = S.voiceName === 'builtin' && parts.every(p => p === PAUSE || clips?.[p]);
+    if (!useClips && !parts.some(p => p.startsWith('klank:'))) {
+      const groups = parts.join(' ').split(PAUSE).map(t => t.trim()).filter(Boolean);
+      for (let i = 0; i < groups.length; i++) {
+        if (i) await wait(700);
+        if (token !== playToken) return;
+        if (!voice && groups.length === 1 && await playClip(groups[i], token)) continue;
+        await deviceSay(groups[i]);
+      }
+      return;
     }
-    return (async () => {
-      try {
-        if (actx.state !== 'running') await actx.resume();
-        for (const p of parts) {
-          if (p === PAUSE) { await wait(700); continue; }
-          const buf = await getBuf(p);
-          if (token !== playToken) return;
-          await new Promise(done => {
-            const src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination);
-            src.onended = done; playing = src; src.start(0);
-          });
-          if (token !== playToken) return;
-        }
-      } catch (e) {}
-    })();
-  };
+    for (const p of parts) {
+      if (token !== playToken) return;
+      if (p === PAUSE) { await wait(700); continue; }
+      if (p.startsWith('klank:') || useClips) {
+        if (await playClip(p, token) || p.startsWith('klank:')) continue;
+      }
+      if (token === playToken) await deviceSay(p);
+    }
+  }
+
+  // The highlight follows the real duration of each clip. If a clip is missing, show the sequence and read the whole word.
+  async function blend(el, x) {
+    stopAll();
+    cancelHighlights(el);
+    const token = playToken, spans = [...el.querySelectorAll('.g')];
+    el.classList.remove('whole');
+    spans.forEach(s => s.classList.remove('lit'));
+    const sounds = zoem(x);
+    if (enabled('speech') && !clips) await Promise.race([loadClips(), wait(600)]);
+    const audible = enabled('speech') && stepOf(x) <= 8 && sounds.every(k => clips?.[k]);
+    for (const [i, k] of sounds.entries()) {
+      if (!el.isConnected || token !== playToken) return;
+      spans[i]?.classList.add('lit');
+      if (!audible || !await playClip(k, token)) await wait(490);
+    }
+    if (!el.isConnected || token !== playToken) return;
+    el.classList.add('whole');
+    say(x.w);
+  }
+
+  // Replaying the dictation is part of the task. Only the extra sound model is help.
+  function listenPanel(stage, w, g, picture = '') {
+    stage.innerHTML = `<div class="row soundrow">
+      <button class="chip replay" aria-label="hoor het woord">${picture} 🔊</button>
+      <button class="chip model" data-help>Zoem mee</button></div>
+      <div class="big-word modelword" hidden>${wordHTML({g})}</div>`;
+    const example = stage.querySelector('.modelword');
+    stage.querySelector('.replay').onclick = () => say(w);
+    stage.querySelector('.model').onclick = () => {
+      example.hidden = false;
+      blend(example, {w, g});
+    };
+    if (!enabled('speech')) {
+      const replay = stage.querySelector('.replay');
+      if (picture) replay.replaceWith($(`<span class="replay">${picture}</span>`));
+      else { replay.remove(); example.hidden = false; }
+    } else if (!voice) {
+      const parent = $('<button class="chip" data-help>Samen lezen</button>');
+      parent.onclick = () => { example.hidden = false; zoemShow(example); };
+      stage.querySelector('.row').append(parent);
+    }
+  }
+
 
   // ---------- helpers ----------
   const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -645,7 +953,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
               if (i % 10 === 0) { block = $(`<div class="block"></div>`); blocks.append(block); }
               const b = $(`<button class="mon" aria-label="${name}"><img src="${IMG}${id}.png" alt=""></button>`);
               b.style.transform = `rotate(${rnd(-6, 6)}deg)`;
-              b.onclick = () => { if (b.classList.contains('counted')) return; counted++; b.classList.add('counted'); b.append($(`<b>${counted}</b>`)); say(String(counted)); };
+              b.onclick = () => { if (b.classList.contains('counted')) return; counted++; b.classList.add('counted'); b.append($(`<b>${counted}</b>`)); if (S.audio.math) say(String(counted)); };
               block.append(b);
             }
             stage.append(blocks);
@@ -839,16 +1147,16 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         for (const l of shuffle(LETTERS[size])) { if (opts.size >= size + 2) break; opts.add(l); }
         const question = end ? 'Met welke klank eindigt' : 'Met welke klank begint';
         return {
-          q: `${question} dit woord?`, spoken: [question, x.w],
+          q: `${question} dit woord?`, spoken: [question, x.w], listen: [x.w],
           answer: f, choices: shuffle([...opts]), kind: 'letter',
           render(stage) {
             stage.innerHTML = '';
             const pic = $(`<button class="big-emoji" style="background:none" aria-label="${x.w}">${x.e}</button>`);
             pic.onclick = () => say(x.w);
             stage.append(pic);
-            stage.append($(`<div class="hint">Tik op het plaatje om het woord te horen.</div>`));
+            stage.append($(`<div class="hint">${enabled('speech') ? 'Tik op het plaatje om het woord te horen.' : 'Zeg het woord.'}</div>`));
           },
-          after: [...zoem(x), x.w], item: `${x.w} (${end ? 'eindklank' : 'beginklank'})`,
+          after: [x.w], item: `${x.w} (${end ? 'eindklank' : 'beginklank'})`,
           reveal(stage) {
             const w = $(`<div class="big-word">${x.g.map((g, i) => `<span class="g${(end ? i === x.g.length - 1 : i === 0) ? ' first' : ''}">${g}</span>`).join('')}</div>`);
             stage.querySelector('.hint').replaceWith(w); zoemShow(w);
@@ -883,6 +1191,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         const ex = r.letters.map(l => r.examples[l].w);
         return {
           q: `Welk woord ${same} hetzelfde?`,
+          listen: [x.w, PAUSE, ...ex],
           spoken: [x.w, PAUSE, `Welk woord ${same} hetzelfde?`, ex.slice(0, -1).join(', ') + ', of ' + ex[ex.length - 1] + '?'],
           answer: f, choices: r.letters, kind: 'bin',
           labels: Object.fromEntries(r.letters.map(l => [l,
@@ -903,21 +1212,101 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         };
       }
     },
-    lees: {
-      title: 'Woordjes lezen', sub: 'Lees het woord, kies het plaatje', art: 'vis', peek: 54, maxLvl: 4,
-      levelText: ['korte woorden', 'langere woorden', 'lastige woorden (sch, ng, bl, tr)', 'lange woorden'],
+    // Read a command and choose its illustration. The chosen scene opens in full.
+    doe: {
+      title: 'Lees en doe', sub: 'Wat doet de vos?', art: 'ik ren', peek: 37, maxLvl: 4,
+      levelText: ['ik + actie', 'ik pak', 'aa', 'ee'],
       make(lvl) {
-        let pool = WORDS.filter(x => x.lvl === lvl);
+        const pool = actionsFor(lvl);
+        const [line, pose] = chooseReading(pool, lvl, a => actionLevel(a[0]));
+        const others = shuffle(pool.filter(a => a[0] !== line)).sort((a,b) =>
+          Number(b[0].startsWith('ik pak')) - Number(a[0].startsWith('ik pak')));
+        const options = shuffle([[line, pose], ...others.slice(0, 2)]);
+        return {
+          q: 'Wat doet de vos?', spoken: ['Lees de zin. Wat doet de vos?'],
+          answer: line, choices: options.map(a => a[0]), kind: 'action',
+          labels: Object.fromEntries(options.map(([w, p]) => [w, illustration(p)])),
+          render(stage) {
+            stage.innerHTML = `<button class="line" data-help>${line.split(' ').map(w => `<span class="g">${w}</span>`).join(' ')}</button>`;
+            stage.firstElementChild.onclick = () => { zoemShow(stage.firstElementChild); say(line); };
+          },
+          reveal(stage) { stage.insertAdjacentHTML('beforeend', illustration(pose)); },
+          after: [line], item: `doe ${line}`
+        };
+      }
+    },
+    // The full target is part of the task. Asking for the individual sounds is optional help.
+    speur: {
+      title: 'Woorddetective', get sub() { return enabled('speech') ? 'Luister en vind het woord' : 'Zoek hetzelfde woord'; }, art: '🔎', peek: 58,
+      ...readingLevels(6),
+      make(lvl) {
+        const pool = casesFor(lvl), focus = pool.filter(g => !casesFor(lvl - 1).includes(g));
+        const group = pick(focus.length && Math.random() < .68 ? focus : pool);
+        const w = pick(group), g = splitWord(w);
+        return {
+          q: enabled('speech') ? 'Welk woord hoor je?' : 'Zoek hetzelfde woord.', spoken: [w], listen: [w], answer: w, choices: shuffle(group), kind: 'word',
+          render(stage) { listenPanel(stage, w, g); },
+          reveal(stage) { stage.innerHTML = `<div class="big-word">${wordHTML({g})}</div>`; },
+          after: [w], item: `speur ${w}`
+        };
+      }
+    },
+    // Give each sound its own physical tile. Only a complete word earns a ball.
+    bouw: {
+      title: 'Maak het woord', get sub() { return enabled('speech') ? 'Luister en leg de klanken' : 'Leg de klanken'; }, art: 'v · i · s', peek: 133,
+      ...readingLevels(8),
+      make(lvl) {
+        const x = chooseReading(WORDS.filter(o => stepOf(o) <= lvl && fits(o.g, lvl) && o.g.length >= 2), lvl, stepOf);
+        return {
+          q: 'Maak het woord.', spoken: [x.w], listen: [x.w], answer: x.w, choices: [], item: `bouw ${x.w}`,
+          render(stage, choose) {
+            listenPanel(stage, x.w, x.g, x.e);
+            const slots = $('<div class="slots"></div>'), rack = $('<div class="rack"></div>');
+            x.g.forEach(() => slots.append($('<span></span>')));
+            let pos = 0;
+            const tiles = shuffle(x.g);
+            if (tiles.join('') === x.w) tiles.push(tiles.shift());
+            for (const g of tiles) {
+              const tile = $(`<button class="lettertile">${g}</button>`);
+              tile.onclick = () => {
+                if (pos >= x.g.length || tile.disabled) return;
+                if (g !== x.g[pos]) {
+                  tile.classList.add('try');
+                  setTimeout(() => tile.classList.remove('try'), 480);
+                  choose(tile, g);
+                  return;
+                }
+                tile.disabled = true;
+                slots.children[pos++].textContent = g;
+                cue('tile');
+                if (pos === x.g.length) choose(tile, x.w);
+                else if (guided()) say('klank:' + g);
+              };
+              rack.append(tile);
+            }
+            stage.append(slots, rack);
+          },
+          after: [x.w]
+        };
+      }
+    },
+    lees: {
+      title: 'Woordjes lezen', sub: 'Lees het woord, kies het plaatje', art: 'vis', peek: 54,
+      ...readingLevels(10),
+      make(lvl) {
+        let pool = WORDS.filter(x => stepOf(x) <= lvl && fits(x.g, lvl));
         const focusWords = pool.filter(x => S.focus && x.w.includes(S.focus));
         if (focusWords.length && Math.random() < .4) pool = focusWords;
-        const x = pick(pool);
+        const x = chooseReading(pool, lvl, stepOf);
         // About one in three is the other way round: a picture and three written words that look alike
         // (fiets, feest, fles), so the first letter is not enough and he has to read to the end.
-        if (Math.random() < .35) {
+        const alternatives = WORDS.filter(o => o.w !== x.w && o.e !== x.e && stepOf(o) <= lvl &&
+          fits(o.g, lvl) && Math.abs(stepOf(o) - stepOf(x)) <= 2 && Math.abs(o.w.length - x.w.length) <= 2);
+        if (Math.random() < .35 && alternatives.length >= 2) {
           const letters = w => new Set(w.split(''));
           const alike = o => (o.w[0] === x.w[0] ? 3 : 0) + (o.w.slice(-1) === x.w.slice(-1) ? 2 : 0) + (o.w.length === x.w.length ? 1 : 0)
             + [...letters(o.w)].filter(l => letters(x.w).has(l)).length * .5 + Math.random();
-          const others = WORDS.filter(o => o.w !== x.w && o.e !== x.e && Math.abs(o.lvl - x.lvl) <= 1 && Math.abs(o.w.length - x.w.length) <= 2)
+          const others = alternatives
             .map(o => [alike(o), o]).sort((p, q) => q[0] - p[0]).slice(0, 2).map(p => p[1]);
           const choices = shuffle([x, ...others]).map(c => c.w);
           return {
@@ -928,17 +1317,18 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
               const pic = $(`<button class="big-emoji" style="background:none" aria-label="${x.w}">${x.e}</button>`);
               pic.onclick = () => say(x.w);
               stage.append(pic);
-              stage.append($(`<div class="hint">Lees alle drie de woorden. Tik op het plaatje om het woord te horen.</div>`));
+              stage.append($(`<div class="hint">Lees alle drie de woorden.</div>`));
             },
             reveal(stage) {
               const w = $(`<div class="big-word">${wordHTML(x)}</div>`);
+              stage.querySelector('.modelword')?.remove();
               stage.querySelector('.hint').replaceWith(w); zoemShow(w);
             },
-            after: [...zoem(x), x.w], item: `kies ${x.w}`
+            after: [x.w], item: `kies ${x.w}`
           };
         }
         // pictures that start with the same letter (then: same end letter), so the first letter alone is not enough
-        const rest = WORDS.filter(o => o.w !== x.w && o.e !== x.e);
+        const rest = WORDS.filter(o => o.w !== x.w && o.e !== x.e && !UNCLEAR.includes(o.w));
         const sameStart = shuffle(rest.filter(o => o.w[0] === x.w[0]));
         const sameEnd = shuffle(rest.filter(o => o.w[0] !== x.w[0] && o.w.slice(-1) === x.w.slice(-1)));
         const others = [...sameStart, ...sameEnd, ...shuffle(rest)].filter((o, i, all) => all.indexOf(o) === i).slice(0, 2);
@@ -949,22 +1339,22 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
           render(stage) {
             stage.innerHTML = '';
             const w = $(`<button class="big-word" aria-label="woord">${wordHTML(x)}</button>`);
-            w.onclick = () => { zoemShow(w); say(...zoem(x), x.w); };
+            w.onclick = () => blend(w, x);
             stage.append(w);
             stage.append($(`<div class="hint">Lukt het niet? Tik op het woord en zoem mee.</div>`));
           },
-          // after a wrong pick, sing the sounds so he can blend along
-          onWrong(stage) { setTimeout(() => { zoemShow(stage.querySelector('.big-word')); say(...zoem(x), x.w); }, 900); },
+          // In guided practice, model the word after a wrong pick.
+          onWrong(stage) { blend(stage.querySelector('.big-word'), x); },
           reveal(stage) { zoemShow(stage.querySelector('.big-word')); },
-          after: [...zoem(x), x.w], item: `lees ${x.w}`
+          after: [x.w], item: `lees ${x.w}`
         };
       }
     },
     zoek: {
-      title: 'Zoek het woord', sub: 'Lees het woord, tik het aan in het plaatje', art: 'zon', peek: 152, maxLvl: 3,
-      levelText: ['korte woorden', 'langere woorden', 'twee woorden lezen'],
+      title: 'Zoek het woord', sub: 'Lees het woord, tik het aan in het plaatje', art: 'zon', peek: 152,
+      maxLvl: sceneSteps.length, levelText: sceneSteps,
       make(lvl) {
-        const [sc, w] = pick(SCENES.flatMap(sc => sceneWords(sc).filter(w => sceneLvl(w) === lvl).map(w => [sc, w])));
+        const [sc, w] = chooseReading(scenePairs, lvl, pair => sceneStep(pair[1]));
         const parts = sceneG(w), phrase = w.includes(' ');
         const id = pick(S.caught.length ? S.caught : [25]);
         const light = stage => { const el = stage.querySelector('.big-word'); if (el) zoemShow(el); };
@@ -975,7 +1365,10 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
             stage.innerHTML = '';
             const word = $(`<button class="big-word find${phrase ? ' phrase' : ''}" aria-label="woord">${parts.map(g => `<span class="g">${g}</span>`).join(phrase ? ' ' : '')}</button>`);
             // tapping the word is the help: the sounds light up and the word is read aloud
-            word.onclick = () => { zoemShow(word); say(...(phrase ? [] : parts.map(g => 'klank:' + g)), w); };
+            word.onclick = () => {
+              if (phrase) { zoemShow(word); say(w); }
+              else blend(word, { w, g: parts, lvl: sceneStep(w) >= 8 ? 3 : 1 });
+            };
             const pic = $(`<div class="scene ${sc.look}"></div>`);
             for (const [aw, cls] of sc.areas) {
               const a = $(`<button class="sc area ${cls}" aria-label="${cls}"></button>`);
@@ -993,7 +1386,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
             stage.append(word, pic);
           },
           // after a wrong tap: light up the sounds, so he reads it again
-          onWrong(stage) { setTimeout(() => light(stage), 900); },
+          onWrong(stage) { light(stage); },
           // the Pokémon walks to the right spot and the word is written there
           reveal(stage, btn) {
             light(stage);
@@ -1030,8 +1423,99 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   };
 
   // ---------- screens ----------
+  // A small original picture book. The same poses appear in the action game.
+  function illustration(pose) {
+    const water = ['vis', 'mis', 'nat'].includes(pose), running = pose === 'ren';
+    const picnic = { pakvis: '🐟', sap: '🧃', kaas: '🧀', eet: '😋' }[pose];
+    const chick = { tik: '🥚', pik: '🐣', los: '🐥' }[pose];
+    const icon = (x, y, size, emoji) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${emoji}</text>`;
+    const transform = { val: 'translate(143 127) rotate(78)', nat: 'translate(147 182)', mis: 'translate(126 109) rotate(28)' }[pose] || 'translate(131 102)';
+    return `<svg class="picture" viewBox="0 0 320 210" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#b9e8ff" d="M0 0h320v210H0z"/><circle fill="#ffda59" cx="265" cy="38" r="23"/>
+      <path fill="white" d="M18 45a13 13 0 0 1 13-16 20 20 0 0 1 38 3 12 12 0 0 1 15 13Z"/>
+      <path fill="#76c4aa" d="M0 118Q70 32 180 128Q260 58 320 101V210H0"/>
+      <path fill="#b3dc71" d="M0 128Q106 100 320 140V210H0"/>
+      ${water ? '<path fill="#419ed1" d="M0 132h320v78H0Z"/><path fill="#b47c51" d="M0 150h171v14H0zm28 14h12v46H28zm111 0h11v46h-11Z"/>' : '<ellipse cx="145" cy="167" rx="88" ry="12" fill="#87bd59"/>'}
+      ${chick ? icon(160, 160, 111, chick) : `<g transform="${transform}" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#e97334" d="M-19 41Q-85 67-73-14Q-59 8-24 13Z"/>
+        <path fill="#fff5da" d="M-73-14Q-77 12-70 25L-64 14L-55 20L-53 4Q-65-1-73-14Z"/>
+        <ellipse cy="21" rx="27" ry="34" fill="#ee7836"/><ellipse cy="27" rx="16" ry="23" fill="#ffefd3"/>
+        <path d="${running ? 'M-14 40L-39 49M14 39L38 53M-20 13L-44 6M22 20L46 4' : 'M-18 46L-28 49M18 46L29 49M-19 14L-15 28M19 14L33 23'}" stroke="#833f27" stroke-width="13" fill="none"/>
+        <path fill="#ff8b3e" d="M-41-6L-36-61L-12-40Q0-45 14-40L38-61L42-6Q1 29-41-6Z"/>
+        <path fill="#9d4929" d="M-34-28L-32-49L-20-36ZM23-35L34-49L35-28Z"/>
+        <path fill="#fff7df" d="M-41-6Q-25-20 4-2Q26-20 42-6Q1 30-41-6Z"/>
+        <g fill="#382737"><circle cx="-13" cy="-19" r="4"/><circle cx="23" cy="-19" r="4"/><ellipse cx="5" cy="-6" rx="7" ry="5"/></g>
+      </g>`}
+      ${running ? '<path d="M9 85h38M23 104h28M11 123h30" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>' : ''}
+      ${['ren','val','zit'].includes(pose) ? icon(pose === 'val' ? 209 : 253, 162, 46, '⚽') : ''}
+      ${picnic ? icon(202, 141, 65, picnic) : ''}
+      ${water && pose !== 'nat' ? `<path d="M158 130L233 45" stroke="#824224" stroke-width="6"/><path d="M233 45V${pose === 'vis' ? 165 : 79}q-10 14-13 0" fill="none" stroke="#1b3652" stroke-width="2"/>` : ''}
+      ${water ? icon(pose === 'vis' ? 232 : 277, 187, 38, '🐟') : ''}
+      ${pose === 'nat' ? '<path d="M0 184Q55 168 104 182T206 182T320 182V210H0Z" fill="#6ccff5"/>' + icon(82, 119, 43, '💦') + icon(218, 118, 47, '💦') : ''}
+    </svg>`;
+  }
+
+  // Read at his own pace. Listening, rereading and turning pages never change his level.
+  function shelf(saved = false) {
+    stopAll(); stopCues();
+    const el = $(`<section class="screen library">
+      <div class="bar"><button class="round" aria-label="terug">🏠</button>
+        <h2>${saved ? 'Mijn boekjes' : 'Mini-avonturen'}</h2></div>
+      <div class="covers"></div>
+      <div class="row"><button class="go alt">${saved ? '📚 Mini-avonturen' : '⭐ Mijn boekjes'}</button></div>
+    </section>`);
+    el.querySelector('.round').onclick = () => show(home());
+    el.querySelector('.go').onclick = () => shelf(!saved);
+    const covers = el.querySelector('.covers');
+    const books = BOOKS.filter(b => saved ? S.books.includes(b.id) : bookLevel(b) <= S.lvl.lees);
+    if (!books.length) covers.append($('<p class="report">Lees een avontuur. Dan komt je boekje hier!</p>'));
+    for (const book of books) {
+      const cover = $(`<button class="cover">${illustration(book.pages[0][1])}
+        <span>${book.title} ${S.books.includes(book.id) ? '⭐' : ''}</span></button>`);
+      cover.onclick = () => readPage(book, 0, saved);
+      covers.append(cover);
+    }
+    show(el);
+  }
+  function readPage(book, i, saved) {
+    stopAll(); stopCues();
+    const [line, pose] = book.pages[i], last = i === book.pages.length - 1;
+    const el = $(`<section class="screen library">
+      <div class="bar"><button class="round" aria-label="terug naar de boekjes">📚</button>
+      <span class="pagecount">${book.cover} ${i + 1} / ${book.pages.length}</span>
+      <button class="round listen" aria-label="lees voor">🔊</button></div>
+      <div class="pagecard">
+        <p class="line">${line}</p>
+        <button class="reveal">👀 Kijk!</button>
+      </div>
+      <div class="row"><button class="go alt prev">← Terug</button>
+      <button class="go next" hidden>${last ? '⭐ Uit!' : 'Verder →'}</button></div>
+    </section>`);
+    el.querySelector('.round').onclick = () => shelf(saved);
+    el.querySelector('.listen').hidden = !enabled('speech');
+    el.querySelector('.listen').onclick = () => say(line);
+    const prev = el.querySelector('.prev'), next = el.querySelector('.next');
+    prev.hidden = !i;
+    prev.onclick = () => { readPage(book, i - 1, saved); cue('page'); };
+    const reveal = el.querySelector('.reveal');
+    reveal.onclick = () => {
+      reveal.outerHTML = illustration(pose);
+      cue(pose);
+      next.hidden = false;
+      if (last && !S.books.includes(book.id)) { S.books.push(book.id); save(); }
+    };
+    next.onclick = () => {
+      if (last) shelf(true);
+      else readPage(book, i + 1, saved);
+      cue('page');
+    };
+    show(el);
+    if (guided()) say(line);
+  }
+
+  let section = 'lees';
   function home() {
-    stopAll();
+    stopAll(); stopCues();
     const el = $(`<section class="screen">
       <header class="hello">
         <img src="${IMG}25.png" alt="">
@@ -1045,6 +1529,14 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         <div class="mission">${weekHTML()}</div>
         ${S.bonusQ > 0 ? '<button class="go" id="bonus" style="font-size:22px;padding:8px 22px">🎁 Bonus!</button>' : ''}
       </div>
+      <div class="subjects">
+        <button data-subject="lees">📖 Lezen</button>
+        <button data-subject="reken">🧮 Rekenen</button>
+      </div>
+      <div class="booklinks">
+        <button><span><b>Mini-avonturen</b><small>Lees wat er gebeurt →</small></span>${illustration('vis')}</button>
+        <button><span><b>Mijn boekjes</b><small>${S.books.length ? S.books.length + ' van ' + BOOKS.length + ' verzameld' : 'Hier bewaar je je verhalen'}</small></span><span class="stack">📚</span></button>
+      </div>
       <div class="tiles"></div>
       <div class="row" style="justify-content:flex-start">
         <a class="chip" id="schaak" href="schaak/" style="text-decoration:none;color:inherit;font-size:18px" hidden>♟️ Schaken</a>
@@ -1052,28 +1544,44 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       </div>
       <p class="parent">Voor papa en mama: elk goed antwoord geeft een Pokébal. Bij 8 ballen vangt Thiago een nieuwe Pokémon. Het niveau gaat vanzelf omhoog of omlaag en is in te stellen bij Voortgang voor ouders. Een vraag die fout ging komt even later en de volgende keer nog eens terug. Dagmissie: in twee verschillende spellen een Pokémon vangen geeft een bonus-Pokémon. Weekmissie: op drie dagen in een week spelen geeft er nog een.</p>
     </section>`);
-    const tiles = el.querySelector('.tiles');
-    for (const [key, g] of Object.entries(GAMES)) {
-      const t = $(`<button class="tile">
-        <span class="lvl">${today_(key) ? '<b class="done">✓</b>' : ''}${dotsHTML(S.lvl[key], g.maxLvl)}</span>
-        <span class="art">${key === 'klank' && S.focus ? S.focus + '…' : g.art}</span>
-        <h2>${g.title}</h2><p>${key === 'klank' && S.focus ? `Letter van de week: ${S.focus}` : g.sub}</p>
-        <img class="peek" src="${IMG}${g.peek}.png" alt="">
-      </button>`);
-      t.onclick = () => show(game(key));
-      tiles.append(t);
+    const tiles = el.querySelector('.tiles'), links = el.querySelector('.booklinks');
+    const tabs = el.querySelectorAll('.subjects button');
+    function switchTo(subject) {
+      section = subject;
+      tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.subject === section));
+      links.hidden = section !== 'lees';
+      tiles.innerHTML = '';
+      const keys = section === 'lees' ? READING : Object.keys(GAMES).filter(k => !READING.includes(k));
+      for (const key of keys) {
+        const g = GAMES[key];
+        const t = $(`<button class="tile" data-game="${key}">
+          <span class="lvl">${today_(key) ? '<b class="done">✓</b>' : ''}${dotsHTML(S.lvl[key], g.maxLvl)}</span>
+          <span class="art">${key === 'klank' && S.focus ? S.focus + '…' : g.art}</span>
+          <h2>${g.title}</h2><p>${key === 'klank' && S.focus ? `Letter van de week · ${S.focus}` : g.sub}</p>
+          <img class="peek" src="${IMG}${g.peek}.png" alt="">
+        </button>`);
+        t.onclick = () => show(game(key));
+        tiles.append(t);
+      }
     }
+    tabs.forEach(b => b.onclick = () => switchTo(b.dataset.subject));
+    links.children[0].onclick = () => shelf();
+    links.children[1].onclick = () => shelf(true);
+    switchTo(section);
+
     el.querySelector('#dexbtn').onclick = dex;
     if (el.querySelector('#bonus')) el.querySelector('#bonus').onclick = () => show(catchScreen('bonus'));
     // the chess page lives next to this one on the GitHub site only
     try { if (window.self === window.top && location.protocol.startsWith('http')) el.querySelector('#schaak').hidden = false; } catch (e) {}
     el.querySelector('#ouders').onclick = () => show(pinScreen());
-    el.querySelector('#mute').onclick = () => { S.mute = !S.mute; save(); show(home()); if (!S.mute) say('Hoi Thiago!'); };
+    el.querySelector('#mute').onclick = () => {
+      S.mute = !S.mute; save(); show(home());
+    };
     return el;
   }
 
   // Level changes look at the last six questions of a game, also across rounds in one sitting.
-  // 0 = right at once, 1 = one wrong pick first, 2 = really did not know it.
+  // -1 = with help, 0 = right at once, 1 = one wrong pick first, 2 = really did not know it.
   const HIST = {}, QN = {}, DUE = {};
   // Questions he got wrong come back: once a few questions later, and once more the next time he plays.
   const retryList = key => { S.retry = S.retry || {}; return S.retry[key] || (S.retry[key] = []); };
@@ -1083,7 +1591,8 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     S.retry[key] = list;
     const due = DUE[key] || (DUE[key] = {});
     // from an earlier sitting: every other question. From this sitting: three questions after the miss.
-    return list.find(r => due[r.item] === undefined ? QN[key] % 2 === 0 : due[r.item] <= QN[key]);
+    return list.find(r => (!READING.includes(key) || r.lvl <= S.lvl[key]) &&
+      (due[r.item] === undefined ? QN[key] % 2 === 0 : due[r.item] <= QN[key]));
   };
   const noteMiss = (key, item, lvl) => {
     const list = retryList(key);
@@ -1094,10 +1603,35 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   };
   const dropRetry = (key, item) => { S.retry[key] = retryList(key).filter(r => r.item !== item); };
 
+  // Small pools (four initial actions) should cycle before any immediate repeat.
+  function freshQuestion(g, lvl, recent) {
+    let best, age = Infinity;
+    for (let i = 0; i < 40; i++) {
+      const candidate = g.make(lvl), index = recent.lastIndexOf(candidate.item);
+      if (index < 0) return candidate;
+      if (index < age) { best = candidate; age = index; }
+    }
+    return best;
+  }
+
+  // Help interrupts independent practice without counting against the learner.
+  function nextLevel(hist, lvl, max, misses, helped, twoChoices) {
+    hist.push(misses === 0 ? (helped ? -1 : 0) : misses >= 2 || twoChoices ? 2 : 1);
+    if (hist.length > 6) hist.shift();
+    let next = lvl;
+    if (lvl < max && hist.length >= 4 && hist.slice(-4).every(h => h === 0)) next++;
+    else if (lvl > 1 && (hist.filter(h => h === 2).length >= 2 || hist.filter(h => h > 0).length >= 4)) next--;
+    if (next !== lvl) hist.length = 0;
+    return next;
+  }
+
   function game(key) {
+    stopAll(); stopCues();
     const g = GAMES[key];
-    let stars = 0, misses = 0, retry = null, curLvl = S.lvl[key];
+    let stars = 0, helped = false, misses = 0, retry = null, curLvl = S.lvl[key];
     const hist = HIST[key] || (HIST[key] = []);
+    const reading = READING.includes(key);
+    const guidedRound = reading ? guided() : enabled('speech') && S.audio.math;
     const el = $(`<section class="screen">
       <div class="bar">
         <button class="round" id="back" aria-label="terug">🏠</button>
@@ -1113,10 +1647,55 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     const paintLvl = () => { lvlBtn.innerHTML = `${dotsHTML(S.lvl[key], g.maxLvl)} ${g.levelText[S.lvl[key] - 1]}`; };
     el.querySelector('#back').onclick = () => show(home());
     let cur;
-    el.querySelector('#again').onclick = () => cur && say(...cur.spoken);
+    // A replay of the instruction or dictated word is free. A model of the answer is help.
+    stage.addEventListener('click', e => {
+      if (stage.classList.contains('locked')) return;
+      if (e.target.closest('[data-help]') ||
+          (['lees', 'zoek'].includes(key) && e.target.closest('.big-word, .big-emoji'))) helped = true;
+    }, true);
+    const again = el.querySelector('#again');
+    const bee = $('<button class="round say" aria-label="zoem mee">🐝</button>');
+    again.after(bee);
+    // Keep instructions separate from the word or sentence the child is trying to read.
+    const readTarget = () => ['lees', 'zoek', 'doe'].includes(key);
+    again.onclick = () => {
+      if (!cur || stage.classList.contains('locked')) return;
+      if (readTarget()) { helped = true; say(cur.answer); }
+      else say(...cur.spoken);
+    };
+    function targetText() {
+      let word = stage.querySelector('.big-word, .line');
+      if (!word && key === 'lees') {
+        // Picture to word: show the model only when requested or after two attempts.
+        const x = WORDS.find(o => o.w === cur.answer);
+        word = $(`<div class="big-word modelword">${wordHTML(x)}</div>`);
+        stage.append(word);
+      }
+      if (word) word.hidden = false;
+      return word;
+    }
+    bee.onclick = () => {
+      if (!cur || stage.classList.contains('locked')) return;
+      helped = true;
+      const word = targetText();
+      if (key === 'lees') blend(word, WORDS.find(o => o.w === cur.answer));
+      else word.click();
+    };
+    function visualHint() {
+      // No spoken answer on a miss. Let the child decide whether to listen next.
+      if (readTarget() || key === 'bouw' || key === 'speur') {
+        const word = targetText();
+        if (word) zoemShow(word);
+      }
+      if (enabled('speech')) {
+        const listen = stage.querySelector('.replay') || again;
+        listen.classList.add('offer-help');
+      }
+    }
 
     function next() {
-      misses = 0; retry = null; cur = null; curLvl = S.lvl[key];
+      if (!el.isConnected) return;
+      helped = false; misses = 0; retry = null; cur = null; curLvl = S.lvl[key];
       QN[key] = (QN[key] || 0) + 1;
       const recent = RECENT[key] || (RECENT[key] = []);
       // first a question he missed before, when one is due
@@ -1127,51 +1706,58 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         if (cur) { retry = r; curLvl = lvl; } else dropRetry(key, r.item);
       }
       // otherwise a new one; a question only comes back after about 8 others
-      if (!cur) for (let i = 0; i < 40; i++) { cur = g.make(S.lvl[key]); if (!recent.includes(cur.item)) break; }
+      if (!cur) cur = freshQuestion(g, S.lvl[key], recent);
       recent.push(cur.item); if (recent.length > 8) recent.shift();
       el.querySelector('#q').innerHTML = cur.q;
       stage.classList.remove('locked');
+      stage.innerHTML = '';
       cur.render(stage, choose);
+      again.hidden = !enabled('speech') || ['bouw','speur'].includes(key);
+      again.setAttribute('aria-label', readTarget() ? 'lees voor' : 'nog eens horen');
+      again.classList.remove('offer-help');
+      bee.hidden = !readTarget() || cur.answer.includes(' ');
+      if (key === 'speur' && !enabled('speech')) helped = true;
+      if (!enabled('speech') && stage.querySelector('.big-emoji')) {
+        stage.querySelector('.big-emoji').disabled = true;
+      }
       answers.innerHTML = '';
       for (const c of cur.choices) {
         const label = cur.labels ? cur.labels[c] : c;
         const b = $(`<button class="ans ${cur.kind || ''}">${label}</button>`);
+        if (cur.kind === 'action') b.setAttribute('aria-label', c);
         b.onclick = () => choose(b, c);
         answers.append(b);
       }
-      setTimeout(() => say(...cur.spoken), 250);
-    }
-    // up after four in a row right at once; down only when two of the last six were really not known
-    // (or four of the six needed a second try), so one hard question does not push the level down
-    function adapt() {
-      const lvl = S.lvl[key], last4 = hist.slice(-4);
-      if (last4.length === 4 && last4.every(h => h === 0)) { if (lvl < g.maxLvl) { S.lvl[key]++; hist.length = 0; } }
-      else if (lvl > 1 && (hist.filter(h => h === 2).length >= 2 || hist.filter(h => h > 0).length >= 4)) { S.lvl[key]--; hist.length = 0; }
-      if (S.lvl[key] !== lvl) { save(); paintLvl(); }
+      const token = playToken, task = cur, prompt = autoPrompt(key, task);
+      if (prompt.length) setTimeout(() => {
+        if (el.isConnected && task === cur && token === playToken && !stage.classList.contains('locked')) say(...prompt);
+      }, 200);
     }
     function choose(btn, c) {
-      if (stage.classList.contains('locked')) return;
+      if (!el.isConnected || stage.classList.contains('locked')) return;
+      stopAll();
       if (c === cur.answer) {
+        el.querySelector('.offer-help')?.classList.remove('offer-help');
         btn.classList.add('right');
         stage.classList.add('locked');
         answers.querySelectorAll('button').forEach(b => b.disabled = true);
         if (cur.reveal) cur.reveal(stage, btn);
-        logAnswer(key, true, misses === 0, cur.item, c);
-        if (retry && misses === 0) {
+        logAnswer(key, true, misses === 0 && !helped, cur.item, c, helped);
+        if (retry && !helped && misses === 0) {
           // known now: once more next time, then it is done
           if (--retry.left <= 0) dropRetry(key, retry.item); else DUE[key][retry.item] = Infinity;
         }
         if (curLvl === S.lvl[key]) {
-          // with two choices a single wrong pick already means he did not know it
-          hist.push(misses === 0 ? 0 : misses >= 2 || cur.choices.length === 2 ? 2 : 1);
-          if (hist.length > 6) hist.shift();
-          adapt();
+          S.lvl[key] = nextLevel(hist, curLvl, g.maxLvl, misses, helped, cur.choices.length === 2);
+          if (curLvl !== S.lvl[key]) paintLvl();
         }
         save();
         stars++;
         el.querySelectorAll('.stars .ball')[stars - 1].classList.add('on');
         const shown = Date.now();
-        say(pick(PRAISE), PAUSE, ...cur.after).then(() => setTimeout(() => {
+        cue('right');
+        const feedback = guidedRound ? say(pick(PRAISE), PAUSE, ...cur.after) : Promise.resolve();
+        feedback.then(() => setTimeout(() => {
           if (!el.isConnected) return;
           stars >= BALLS ? show(catchScreen(key)) : next();
         }, Math.max(600, 2200 - (Date.now() - shown))));
@@ -1180,8 +1766,12 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         logAnswer(key, false, false, cur.item, cur.labels && !String(cur.labels[c]).includes('<') ? cur.labels[c] : c);
         if (misses === 0 && !g.noRetry) noteMiss(key, cur.item, curLvl);
         misses++;
-        say('Bijna! Probeer het nog eens.', ...(cur.wrongSay || []));
-        if (cur.onWrong) cur.onWrong(stage);
+        if (guidedRound) say('Bijna! Probeer het nog eens.', ...(cur.wrongSay || []));
+        else if (reading && misses >= 2) visualHint();
+        const task = cur, token = playToken;
+        if (cur.onWrong && (guidedRound || !reading)) setTimeout(() => {
+          if (el.isConnected && task === cur && token === playToken && !stage.classList.contains('locked')) task.onWrong(stage);
+        }, 900);
       }
     }
     paintLvl();
@@ -1221,19 +1811,22 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       <span class="ball big wobble"></span>
       <div class="row"></div>
     </section>`);
-    say('Er zit iets in de Pokébal!');
+    stopAll(); stopCues();
+    if (guided()) say('Er zit iets in de Pokébal!');
     setTimeout(() => {
+      if (!el.isConnected) return;
+      cue('catch');
       el.querySelector('.big').replaceWith($(`<img class="new" src="${IMG}${id}.png" alt="${name}">`));
       el.querySelector('h2').textContent = isNew ? `Je hebt ${name} gevangen!` : `${name} kwam weer langs!`;
-      say(isNew ? `Hoera! Je hebt ${name} gevangen!` : `${name} kwam weer langs!`);
+      if (guided()) say(isNew ? `Hoera! Je hebt ${name} gevangen!` : `${name} kwam weer langs!`);
       const row = el.querySelector('.row');
       const dexb = $(`<button class="go alt">Mijn Pokédex</button>`); dexb.onclick = dex;
       const homeb = $(`<button class="go alt">🏠 Ander spel</button>`); homeb.onclick = () => show(home());
       if (S.bonusQ > 0) {
         const bonus = $(`<button class="go">🎁 Bonus!</button>`); bonus.onclick = () => show(catchScreen('bonus'));
         row.append(bonus);
-        if (weekDone) setTimeout(() => say(`Weekmissie klaar! Je speelde op ${WEEKDAYS} dagen. Je krijgt een bonus Pokémon!`), 2600);
-        else if (missionDone) setTimeout(() => say('Dagmissie klaar! Je krijgt een bonus Pokémon!'), 2600);
+        if (weekDone && guided()) setTimeout(() => el.isConnected && say(`Weekmissie klaar! Je speelde op ${WEEKDAYS} dagen. Je krijgt een bonus Pokémon!`), 2600);
+        else if (missionDone && guided()) setTimeout(() => el.isConnected && say('Dagmissie klaar! Je krijgt een bonus Pokémon!'), 2600);
       } else if (key !== 'bonus') {
         const again = $(`<button class="go">Nog een keer</button>`); again.onclick = () => show(game(key));
         row.append(again);
@@ -1244,6 +1837,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
   }
 
   function dex() {
+    stopAll(); stopCues();
     const el = $(`<section class="screen">
       <div class="bar">
         <button class="round" id="back" aria-label="terug">🏠</button>
@@ -1264,8 +1858,22 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 
   function settingsPanel(onWiped) {
     const panel = $(`<div class="report voice">
+      <div class="settings audio-settings">
+        <label>Luisterstand
+          <select id="mode">
+            <option value="zelf">Zelf lezen</option>
+            <option value="samen">Samen oefenen</option>
+            <option value="stil">Stil</option>
+          </select>
+        </label>
+        <label><input type="checkbox" data-channel="speech"> Stem</label>
+        <label><input type="checkbox" data-channel="effects"> Geluidseffecten</label>
+        <label><input type="checkbox" data-channel="music"> Muziek bij de vangst</label>
+        <label><input type="checkbox" data-channel="math"> Rekenen voorlezen</label>
+      </div>
+      <p class="parent" id="soundinfo" aria-live="polite"></p>
       <div class="settings">
-        <label>Stem
+        <label>Voorleesstem
           <select id="voicesel"></select>
         </label>
         <button class="chip" id="voicetest">🔊 Test</button>
@@ -1281,7 +1889,34 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
         <span class="parent" id="wipenote">Wist de geteste antwoorden, de Pokédex en de niveaus.</span>
       </div>
     </div>`);
-    const sel = panel.querySelector('#voicesel');
+    const mode = panel.querySelector('#mode'), sel = panel.querySelector('#voicesel');
+    const testVoice = panel.querySelector('#voicetest');
+    mode.value = S.mute ? 'stil' : S.audio.mode;
+    const toggles = panel.querySelectorAll('[data-channel]');
+    function paintAudio() {
+      for (const box of toggles) {
+        const channel = box.dataset.channel;
+        box.checked = S.audio[channel];
+        box.disabled = S.mute || (channel === 'math' && !enabled('speech'));
+      }
+      sel.disabled = testVoice.disabled = !enabled('speech');
+      panel.querySelector('#soundinfo').textContent = S.mute
+        ? 'Alles is stil. Je keuzes blijven bewaard.'
+        : !enabled('speech') ? 'De stem staat uit. Gebruik de plaatjes en de voorbeelden.'
+        : guided() ? 'De stem begeleidt de leesspellen en leest elke bladzijde voor.'
+        : 'Hij leest zelf. Alleen bij luisterspellen hoort hij de woorden vanzelf. Tik op de luidspreker voor hulp.';
+    }
+    function saveAudio() { stopAll(); stopCues(); save(); paintAudio(); }
+    mode.onchange = () => {
+      S.mute = mode.value === 'stil';
+      if (!S.mute) S.audio.mode = mode.value;
+      saveAudio();
+    };
+    for (const box of toggles) box.onchange = () => {
+      S.audio[box.dataset.channel] = box.checked;
+      saveAudio();
+    };
+    paintAudio();
     const fill = () => {
       const list = dutchVoices();
       sel.innerHTML = `<option value="">Automatisch: beste Nederlandse stem${voice ? ` (${voice.name})` : ''}</option>`
@@ -1292,10 +1927,14 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
       panel.querySelector('#voicediag').textContent = `Gebruikt nu: ${S.voiceName === 'builtin' ? 'computerstem' : voice ? `${voice.name} (${voice.lang})` : 'geen Nederlandse stem gevonden'} · ${dutchVoices().length} Nederlandse stem(men) op dit apparaat` + (framed ? ' · let op: binnen de Claude-app negeert de iPad de stemkeuze, open de site in Safari.' : '');
     };
-    sel.onchange = () => { S.voiceName = sel.value; save(); if (S.voiceName === 'builtin') loadClips(); pickVoice(); say('Hoi Thiago!', 'Hoeveel Pikachu zie je?'); };
-    panel.querySelector('#voicetest').onclick = () => { if (S.mute) { S.mute = false; save(); } say('Hoi Thiago!', 'Hoeveel Pikachu zie je?'); };
+    sel.onchange = () => { S.voiceName = sel.value; save(); if (S.voiceName === 'builtin') loadClips(); pickVoice(); };
+    testVoice.onclick = () => say('Ik vis. Ik mis! Ik ben nat!');
     fill(); setTimeout(fill, 800);
-    panel.querySelectorAll('[data-lvl]').forEach(ls => { ls.value = S.lvl[ls.dataset.lvl]; ls.onchange = () => { S.lvl[ls.dataset.lvl] = +ls.value; save(); }; });
+    panel.querySelectorAll('[data-lvl]').forEach(ls => {
+      const key = ls.dataset.lvl;
+      ls.value = S.lvl[key];
+      ls.onchange = () => { S.lvl[key] = +ls.value; HIST[key] = []; save(); };
+    });
     const fsel = panel.querySelector('#focussel');
     fsel.value = S.focus || '';
     fsel.onchange = () => { S.focus = fsel.value; save(); };
@@ -1325,7 +1964,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
     arm(panel.querySelector('#wipetoday'), 'Wis vandaag', () => deleteDays(true));
     arm(panel.querySelector('#wipeall'), 'Wis alles', async () => {
       await deleteDays(false);
-      const keep = { voiceName: S.voiceName, focus: S.focus, mute: S.mute, log: {} };
+      const keep = { voiceName: S.voiceName, focus: S.focus, mute: S.mute, audio: S.audio, log: {} };
       for (const k of Object.keys(HIST)) HIST[k].length = 0;
       S = Object.assign(fresh(), keep);
       save(true);
@@ -1398,16 +2037,17 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       </div>`;
 
       // per game: this week against the week before
-      html += `<h3>Per spel, deze week</h3><div class="tablewrap"><table><thead><tr><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>In 1x goed</th><th>Vorige week</th><th>Niveau nu</th></tr></thead><tbody>`;
+      html += `<h3>Per spel, deze week</h3><div class="tablewrap"><table><thead><tr><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>Zelf in 1x goed</th><th>Vorige week</th><th>Niveau nu</th></tr></thead><tbody>`;
       for (const [k, g] of Object.entries(GAMES)) {
         const w = week.filter(r => r.game === k), pv = prev.filter(r => r.game === k);
         const a = sum(w, 'answered'), f = sum(w, 'firstTry'), pa = sum(pv, 'answered'), pf = sum(pv, 'firstTry');
-        const feel = feelOf(a, f);
+        const help = sum(w, 'helped');
+        const feel = feelOf(a - help, f);
         const pct = a ? Math.round(100 * f / a) : null, ppct = pa ? Math.round(100 * pf / pa) : null;
         const trend = pct === null || ppct === null ? '' : pct > ppct + 4 ? ' ▲' : pct < ppct - 4 ? ' ▼' : ' =';
-        html += `<tr><td>${g.title}</td><td>${a ? `<span class="tag ${feel[1]}">${feel[0]}</span>` : '<small>niet gespeeld</small>'}</td><td>${a}</td><td>${pct === null ? '' : pct + '%' + trend}</td><td>${ppct === null ? '' : ppct + '%'}</td><td>${g.levelText[S.lvl[k] - 1]} ${top(k)}</td></tr>`;
+        html += `<tr><td>${g.title}${help ? `<small> · ${help}× met hulp</small>` : ''}</td><td>${a ? `<span class="tag ${feel[1]}">${feel[0]}</span>` : '<small>niet gespeeld</small>'}</td><td>${a}</td><td>${pct === null ? '' : pct + '%' + trend}</td><td>${ppct === null ? '' : ppct + '%'}</td><td>${g.levelText[S.lvl[k] - 1]} ${top(k)}</td></tr>`;
       }
-      html += `</tbody></table></div><p class="parent"><b>Makkelijk</b>: minstens 9 van de 10 in één keer goed. <b>Oefenen</b>: 3 van de 4. <b>Nog lastig</b>: minder. Het niveau gaat omhoog na vier keer achter elkaar in één keer goed, en pas omlaag als hij twee van de laatste zes vragen echt niet wist. ★ betekent dat er in dit spel geen hoger niveau meer is.</p>`;
+      html += `</tbody></table></div><p class="parent"><b>Makkelijk</b>: minstens 9 van de 10 in één keer goed. <b>Oefenen</b>: 3 van de 4. <b>Nog lastig</b>: minder. Bij lezen telt een voorbeeld als hulp. Hij krijgt dezelfde bal. Het niveau gaat omhoog na vier keer achter elkaar zelfstandig in één keer goed, en pas omlaag als hij twee van de laatste zes vragen echt niet wist. ★ betekent dat er in dit spel geen hoger niveau meer is.</p>`;
 
       // what keeps going wrong: count the same question over the last two weeks
       const counts = {};
@@ -1430,11 +2070,11 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       };
       const byDate = {};
       rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
-      html += `<h3>Per dag</h3><div class="tablewrap"><table><thead><tr><th>Dag</th><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>In 1x goed</th><th>Fout</th><th>Tijd</th><th>Niveau</th><th>Gevangen</th></tr></thead><tbody>`;
+      html += `<h3>Per dag</h3><div class="tablewrap"><table><thead><tr><th>Dag</th><th>Spel</th><th>Hoe ging het</th><th>Vragen</th><th>Zelf in 1x goed</th><th>Fout</th><th>Tijd</th><th>Niveau</th><th>Gevangen</th></tr></thead><tbody>`;
       for (const [date, list] of Object.entries(byDate).slice(0, 21)) {
         list.forEach((r, i) => {
           const share = r.answered ? r.firstTry / r.answered : 0;
-          const feel = feelOf(r.answered, r.firstTry);
+          const feel = feelOf(r.answered - (r.helped || 0), r.firstTry);
           html += `<tr>${i === 0 ? `<td rowspan="${list.length}">${fmt(date)}</td>` : ''}<td>${(GAMES[r.game] || { title: r.game }).title}</td><td><span class="tag ${feel[1]}">${feel[0]}</span></td><td>${r.answered}</td><td>${r.firstTry} <small>(${Math.round(100 * share)}%)</small></td><td>${r.wrong}</td><td>${r.secs ? mins(r.secs) + ' min' : ''}</td><td>${lvlCell(r)}</td><td>${r.catches || 0}</td></tr>`;
         });
       }
@@ -1454,7 +2094,7 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 
   // On the GitHub site a service worker keeps a copy of the whole game on the device, so it also works without internet.
   try {
-    if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (!preview && 'serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   } catch (e) {}
 
   // Update a visible collection after a tab switch or a browser back/forward restore.
@@ -1473,7 +2113,8 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
       if (!d) return;
       const snap = await d.doc('progress/state').get();
       if (snap.exists) {
-        const r = snap.data();
+        const r = migrate(snap.data());
+        S.books = [...new Set([...(r.books || []), ...S.books])];
         S.caught = [...new Set([...(r.caught || []), ...S.caught])];
         S.lvl = Object.assign({}, S.lvl, r.lvl || {});
       }

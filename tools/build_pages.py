@@ -24,7 +24,7 @@ for folder, name, icon in [('', 'Pokéwereld', 'img/25.png'), ('schaak', 'Schake
     print(os.path.join(folder, 'index.html'), 'written')
 
 # ---- sw.js: list every file the games need, with a version that changes whenever one of them changes ----
-files = ['./', 'index.html', 'schaak/', 'schaak/index.html', 'voice.json', 'schaak/voice.json']
+files = ['./', 'index.html', 'schaak/', 'schaak/index.html', 'voice.json', 'schaak/voice.json', 'klank-f.mp3', 'klank-ie.mp3']
 files += ['img/' + f for f in sorted(os.listdir(os.path.join(root, 'img'))) if f.endswith('.png')]
 digest = hashlib.sha1()
 for f in files:
