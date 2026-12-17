@@ -99,3 +99,16 @@ self.addEventListener('fetch', e => {
 """ % (digest.hexdigest()[:12], json.dumps(files), json.dumps(fonts))
 open(os.path.join(root, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('sw.js written,', len(files), 'files')
+
+# The separate reading page shares images and recordings, but has its own offline cache.
+folder = os.path.join(root, 'thiago_2')
+worker = os.path.join(folder, 'sw.js')
+with open(worker, encoding='utf-8') as f:
+    script = f.read()
+digest = hashlib.sha256()
+for file in json.loads(re.search(r'^const FILES = (.*);$', script, re.M)[1]):
+    if not file.endswith('/'):
+        with open(os.path.join(folder, file), 'rb') as f:
+            digest.update(f.read())
+with open(worker, 'w', encoding='utf-8') as f:
+    f.write(re.sub(r"const VERSION = '.*?';", "const VERSION = '%s';" % digest.hexdigest()[:12], script))
