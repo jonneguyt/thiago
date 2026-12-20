@@ -694,11 +694,11 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
     document.body.append(c); setTimeout(() => c.remove(), 2600);
   }
   // overlay with the new sticker (or the medal piece) and a next step
-  function reward(sticker, lines, medalName, onNext) {
+  function reward(sticker, lines, medalName, onNext, title = 'Een sticker voor jou!') {
     confetti();
     const o = $(`<div class="over"><div class="card">
       <div class="sticker">${medalName ? '🏅' : sticker}</div>
-      <h2>${medalName ? 'Je kent ' + medalName + ' nu helemaal!' : 'Een sticker voor jou!'}</h2>
+      <h2>${medalName ? 'Je kent ' + medalName + ' nu helemaal!' : title}</h2>
       <div class="row">${onNext ? '<button class="go" id="next">Verder ▶</button>' : ''}<button class="go" id="h" style="background:var(--paper);box-shadow:0 8px 0 var(--shadow)">🏠</button></div>
     </div></div>`);
     document.body.append(o);
@@ -825,6 +825,11 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
   }
   const legal = G => pseudo(G).filter(m => !inCheck(make(G, m), G.turn));
   const isMate = G => inCheck(G, G.turn) && legal(G).length === 0;
+  // Both kings can still move, but neither side can ever give mate.
+  function onlyKings(G) {
+    const pieces = G.sq.filter(Boolean);
+    return pieces.length === 2 && pieces.every(p => p.t === 'k') && pieces[0].c !== pieces[1].c;
+  }
 
   // the computer: greedy one-move look with a quick look at the answer, plus noise so Thiago can win
   function aiMove(G, level) {
@@ -978,6 +983,7 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
     async function after(m) {
       const rw = raceWin(G);
       if (rw) return finish(rw === 'w' ? 'win' : 'loss');
+      if (onlyKings(G)) return finish('draw', 'kings');
       const moves = legal(G);
       if (!moves.length) {
         if (inCheck(G, G.turn)) return finish(P.two ? (G.turn === 'b' ? 'wwin' : 'bwin') : G.turn === 'b' ? 'win' : 'loss');
@@ -996,12 +1002,12 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       }
       busy = false;
     }
-    async function finish(res) {
+    async function finish(res, reason) {
       over = true; busy = true; clearMarks();
       const lines = {
         win: mode === 'race' ? ['Hoera! Jouw pion is aan de overkant!'] : ['Schaakmat! Jij hebt gewonnen!'],
         loss: mode === 'race' ? ['De computer was eerst. Nog een keer?'] : ['Schaakmat. De computer heeft gewonnen. Nog een keer?'],
-        draw: inCheck(G, G.turn) || mode === 'race' ? ['Gelijkspel!'] : ['Pat! Niemand kan meer zetten. Gelijkspel!'],
+        draw: reason === 'kings' || mode === 'race' ? ['Gelijkspel!'] : ['Pat! Niemand kan meer zetten. Gelijkspel!'],
         wwin: ['Schaakmat! Wit heeft gewonnen!'], bwin: ['Schaakmat! Zwart heeft gewonnen!'],
       }[res];
       logLevel({ piece: 'spel:' + mode, level: 0, mistakes, moves: history.length, result: res });
@@ -1020,7 +1026,8 @@ th { font-family: var(--ui); font-weight: 600; color: var(--ink-soft); }
       sfx.win();
       const sticker = pick(STICKERS); S.stickers.push(sticker); save();
       msg.textContent = lines[0];
-      reward(sticker, lines.concat('Hoera! Je hebt een sticker verdiend!'), null, () => show(game(mode)));
+      reward(sticker, lines.concat('Hoera! Je hebt een sticker verdiend!'), null, () => show(game(mode)),
+        res === 'draw' ? 'Gelijkspel!' : undefined);
     }
 
     // puzzle checks run before the move is kept
