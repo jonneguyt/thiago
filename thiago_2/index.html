@@ -182,7 +182,9 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 .scene .wall { top: 0; height: 66%; background: #ffe9c9; }
 .scene .floor { bottom: 0; height: 34%; background: #c99664; }
 .scene .thing { font-size: calc(var(--s) * .7vw); font-size: calc(var(--s) * 1cqw); filter: drop-shadow(0 3px 0 rgba(27, 42, 74, .18)); transition: opacity .3s; }
-.scene .mon-in { width: 17%; transition: left .7s ease-in-out, top .7s ease-in-out; z-index: 2; }
+/* Leave a finger's margin around the name button, even while its image loads. */
+.scene .mon-in { width: 17%; aspect-ratio: 1; overflow: visible; transition: left .7s ease-in-out, top .7s ease-in-out; z-index: 2; }
+.scene .mon-in::before { content: ""; position: absolute; inset: -11%; }
 .scene .mon-in img { width: 100%; display: block; pointer-events: none; }
 .scene .thing.wrong { animation: shake .4s; opacity: .4; pointer-events: none; }
 .scene .area.wrong { animation: dim .5s; pointer-events: none; }
@@ -455,25 +457,26 @@ button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 
   // Pictures for 'Zoek het woord': he reads a word and taps that thing in the picture.
   // areas: [word, look] are parts of the background. things: [word, emoji, left %, top %, size].
-  // mon: where the Pokémon stands. Level 3 pictures have two of a kind, so both words must be read (de rode auto).
+  // Keep the name button and its extra touch area clear of the answer pictures.
+  // The phrase scenes have two of a kind, so both words must be read (de rode auto).
   const SCENES = [
-    { look: 'day', areas: [['lucht', 'sky'], ['gras', 'ground']], mon: [42, 50],
+    { look: 'day', areas: [['lucht', 'sky'], ['gras', 'ground']], mon: [42, 43],
       things: [['zon', '☀️', 82, 5, 13], ['wolk', '☁️', 36, 4, 15], ['boom', '🌳', 3, 26, 27], ['huis', '🏠', 66, 33, 21],
                ['bloem', '🌼', 34, 78, 8], ['bal', '⚽', 60, 80, 7], ['kip', '🐔', 84, 74, 10], ['kat', '🐱', 14, 76, 10]] },
-    { look: 'day beach', areas: [['lucht', 'sky'], ['zee', 'sea'], ['zand', 'sand']], mon: [56, 58],
+    { look: 'day beach', areas: [['lucht', 'sky'], ['zee', 'sea'], ['zand', 'sand']], mon: [56, 60],
       things: [['zon', '☀️', 6, 5, 13], ['wolk', '☁️', 62, 5, 15], ['boot', '⛵', 60, 26, 16], ['vis', '🐟', 22, 46, 10],
                ['krab', '🦀', 30, 80, 9], ['pet', '🧢', 80, 78, 9], ['bal', '⚽', 12, 76, 8]] },
-    { look: 'night', areas: [['gras', 'ground']], mon: [40, 52],
+    { look: 'night', areas: [['gras', 'ground']], mon: [40, 40],
       things: [['maan', '🌙', 80, 5, 13], ['ster', '⭐', 24, 6, 8], ['boom', '🌲', 2, 24, 26], ['tent', '⛺', 62, 44, 20],
                ['vuur', '🔥', 30, 76, 10], ['uil', '🦉', 12, 22, 8], ['vos', '🦊', 84, 78, 10], ['bot', '🦴', 52, 84, 7], ['hut', '🛖', 22, 44, 14]] },
-    { look: 'day farm', areas: [['lucht', 'sky'], ['gras', 'ground'], ['weg', 'road']], mon: [34, 36],
-      things: [['zon', '☀️', 44, 4, 13], ['boom', '🌳', 78, 20, 24], ['koe', '🐄', 3, 44, 15], ['haan', '🐓', 22, 58, 9],
-               ['kip', '🐔', 52, 62, 9], ['ei', '🥚', 70, 68, 6], ['bok', '🐐', 60, 42, 10], ['bus', '🚌', 20, 70, 14]] },
-    { look: 'day', lvl: 3, areas: [[null, 'sky'], [null, 'ground']], mon: [40, 54],
+    { look: 'day farm', areas: [['lucht', 'sky'], ['gras', 'ground'], ['weg', 'road']], mon: [33, 35],
+      things: [['zon', '☀️', 44, 4, 13], ['boom', '🌳', 78, 20, 24], ['koe', '🐄', 3, 44, 15], ['haan', '🐓', 20, 58, 9],
+               ['kip', '🐔', 53, 62, 9], ['ei', '🥚', 70, 68, 6], ['bok', '🐐', 60, 42, 10], ['bus', '🚌', 20, 70, 14]] },
+    { look: 'day', lvl: 3, areas: [[null, 'sky'], [null, 'ground']], mon: [40, 44],
       things: [['de grote boom', '🌳', 2, 16, 32], ['de kleine boom', '🌳', 80, 40, 13], ['de rode auto', '🚗', 8, 80, 11], ['de blauwe auto', '🚙', 34, 82, 11],
                ['de gele auto', '🚕', 60, 80, 11], ['de rode appel', '🍎', 62, 56, 7], ['de groene appel', '🍏', 76, 66, 7],
                ['de grote wolk', '☁️', 40, 2, 20], ['de kleine wolk', '☁️', 76, 8, 9]] },
-    { look: 'room', lvl: 3, areas: [[null, 'wall'], [null, 'floor']], mon: [40, 48],
+    { look: 'room', lvl: 3, areas: [[null, 'wall'], [null, 'floor']], mon: [44, 45],
       things: [['het rode boek', '📕', 8, 12, 10], ['het groene boek', '📗', 22, 12, 10], ['het blauwe boek', '📘', 36, 12, 10],
                ['de grote beer', '🧸', 68, 40, 24], ['de kleine beer', '🧸', 8, 62, 11], ['het rode hart', '❤️', 62, 10, 9],
                ['het blauwe hart', '💙', 76, 10, 9], ['het groene hart', '💚', 90, 10, 9], ['de grote bal', '⚽', 26, 70, 14], ['de kleine bal', '⚽', 52, 82, 6]] },
